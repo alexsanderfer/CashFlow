@@ -1,3 +1,13 @@
+<!--
+  ~ Copyright (c) 2025. Created by Alexsander at 10/22. All rights reserved.
+  ~ GitHub: https://github.com/alexsanderfer/
+  ~ Portfolio: https://alexsanderfer.netlify.app/
+  -->
+
 <resources>
     <string name="app_name">CashFlow</string>
+    <string name="expenses">Expenses</string>
+    <string name="reports">Reports</string>
+    <string name="add_expense">Add</string>
+    <string name="settings">Settings</string>
 </resources>
