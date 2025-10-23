@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/22. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/23. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -44,36 +44,31 @@ fun TableRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 10.dp),
+            .padding(vertical = 8.dp, horizontal = 8.dp), // menos padding
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
-        content = {
-            if (label != null) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = textColor,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
-                )
-            }
-            Spacer(modifier = modifier.weight(1f))
-
-            if (content != null) {
-                content()
-            }
-            if (hasArrow) {
-                Icon(
-                    painterResource(id = R.drawable.ic_chevron_forward),
-                    contentDescription = "Right arrow",
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
-                )
-            }
-            if (detailContent != null) {
-                detailContent()
-            }
-
+    ) {
+        if (label != null) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyMedium,
+                color = textColor.copy(alpha = 0.9f), // leve transparência
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+            )
         }
-    )
+        Spacer(modifier = Modifier.weight(1f))
+
+        content?.invoke(this)
+        if (hasArrow) {
+            Icon(
+                painter = painterResource(id = R.drawable.ic_chevron_forward),
+                contentDescription = "Right arrow",
+                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+            )
+        }
+        detailContent?.invoke(this)
+    }
 }
 
 

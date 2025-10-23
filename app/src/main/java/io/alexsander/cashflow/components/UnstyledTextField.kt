@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.alexsander.cashflow.ui.theme.Primary
 import io.alexsander.cashflow.ui.theme.TextPrimary
@@ -50,14 +51,25 @@ fun UnstyledTextField(
     shape: Shape = TextFieldDefaults.shape,
     colors: TextFieldColors = TextFieldDefaults.colors()
 ) {
-    // If color is not provided via the text style, use content color as a default
+    // Determina o alinhamento do texto baseado no arrangement
+    val textAlign = when (arrangement) {
+        Arrangement.End -> TextAlign.End
+        Arrangement.Center -> TextAlign.Center
+        else -> TextAlign.Start
+    }
+
+    // Merge do textStyle com o alinhamento correto
+    val mergedTextStyle = MaterialTheme.typography.bodyMedium.merge(textStyle).copy(
+        color = MaterialTheme.colorScheme.onSurface,
+        textAlign = textAlign
+    )
 
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
         enabled = enabled,
         readOnly = readOnly,
-        textStyle = textStyle,
+        textStyle = mergedTextStyle,
         cursorBrush = SolidColor(Primary),
         visualTransformation = visualTransformation,
         keyboardOptions = keyboardOptions,
@@ -65,6 +77,7 @@ fun UnstyledTextField(
         interactionSource = interactionSource,
         singleLine = singleLine,
         maxLines = maxLines,
+        modifier = modifier,
         decorationBox = @Composable { innerTextField ->
             TextFieldDefaults.DecorationBox(
                 value = value,
@@ -101,7 +114,6 @@ fun UnstyledTextField(
                     unfocusedPlaceholderColor = MaterialTheme.colorScheme.onSurface
                 ),
             )
-        },
-
-        )
+        }
+    )
 }
