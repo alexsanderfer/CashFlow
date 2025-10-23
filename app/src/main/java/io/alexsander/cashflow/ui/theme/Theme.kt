@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/22. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/23. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -97,7 +97,8 @@ fun CashFlowTheme(
     val customColorScheme = colorScheme.copy(
         background = if (darkTheme) Black else White,
         surface = if (darkTheme) Black else White,
-        surfaceVariant = if (darkTheme) Grey10 else White
+        surfaceVariant = if (darkTheme) Grey10 else White,
+        onSurfaceVariant = if (darkTheme) BlueGrey80 else BlueGrey30
     )
 
 

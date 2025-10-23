@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/22. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/23. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -58,7 +58,7 @@ fun Add(
     var isDestructive by remember { mutableStateOf(false) }
     val context = LocalContext.current
 
-    var amount by remember { mutableStateOf("0.00") }
+    var amount by remember { mutableStateOf("") }
 
 
     Column(
@@ -79,12 +79,17 @@ fun Add(
                     modifier = Modifier.padding(end = 16.dp),
                     detailContent = {
                         UnstyledTextField(
-                            value = amount.toString(),
+                            value = amount,
                             onValueChange = { newAmount ->
                                 amount = newAmount
                             },
                             modifier = Modifier.fillMaxWidth(),
-                            placeholder = { Text("0.00") },
+                            placeholder = {
+                                Text(
+                                    "0.00",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                            },
                             arrangement = Arrangement.End,
                             maxLines = 1,
                             textStyle = TextStyle(
