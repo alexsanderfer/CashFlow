@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/23. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/24. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -44,7 +44,7 @@ fun TableRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp, horizontal = 8.dp), // menos padding
+            .padding(vertical = 12.dp, horizontal = 8.dp), // menos padding
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {

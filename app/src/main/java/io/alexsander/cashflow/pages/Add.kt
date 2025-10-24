@@ -1,26 +1,32 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/23. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/24. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
 
 package io.alexsander.cashflow.pages
 
-import ModernDropdownMenu
+import GlassmorphismDropdownMenu
+import android.widget.DatePicker
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
@@ -28,6 +34,8 @@ import io.alexsander.cashflow.R
 import io.alexsander.cashflow.components.TableRow
 import io.alexsander.cashflow.components.UnstyledTextField
 import io.alexsander.cashflow.ui.theme.Shapes
+import java.text.SimpleDateFormat
+import java.util.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -36,11 +44,33 @@ fun Add(
     navController: NavController,
     onClick: () -> Unit = {}
 ) {
+    val mContext = LocalContext.current
+
     var amount by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
     var selectedRecurrence by remember { mutableStateOf("None") }
     val recurrences = listOf("None", "Daily", "Weekly", "Monthly", "Yearly")
-    var recurrenceMenuOpened by remember { mutableStateOf(true) }
+    var recurrenceMenuOpened by remember { mutableStateOf(false) }
+
+    var categoryMenuOpened by remember { mutableStateOf(false) }
+    val categories = listOf("None", "Food", "Transport", "Entertainment", "Other")
+    val categoryColors = mapOf(
+        "Food" to Color(0xFFFF6B6B),
+        "Transport" to Color(0xFF4ECDC4),
+        "Entertainment" to Color(0xFFFFD166),
+        "Other" to Color(0xFF95E1D3),
+        "None" to null
+    )
+    var selectedCategory by remember { mutableStateOf("None") }
+
+    var showDatePicker by remember { mutableStateOf(false) }
+
+    // Data atual como padrão
+    val calendar = Calendar.getInstance()
+    val currentDate = calendar.timeInMillis
+
+    // Estado para armazenar a data selecionada, iniciando com a data atual
+    var selectedDate by remember { mutableStateOf<Long>(currentDate) }
 
     Column(
         modifier = modifier,
@@ -75,12 +105,13 @@ fun Add(
                             imeAction = ImeAction.Done
                         )
                     )
+
                 }
             )
 
             HorizontalDivider(
                 color = MaterialTheme.colorScheme.outlineVariant,
-                thickness = 0.5.dp,
+                thickness = 1.dp,
                 modifier = Modifier.padding(horizontal = 16.dp)
             )
 
@@ -88,59 +119,103 @@ fun Add(
             TableRow(
                 label = "Recurrence",
                 detailContent = {
-                    Box {
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.CenterEnd
+                    ) {
                         TextButton(
                             onClick = { recurrenceMenuOpened = !recurrenceMenuOpened },
                             shape = Shapes.large,
-                            modifier = Modifier.padding(end = 16.dp),
                             colors = ButtonDefaults.textButtonColors(
                                 contentColor = MaterialTheme.colorScheme.onSurface
-                            )
+                            ),
                         ) {
                             Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.Center
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
                                     text = selectedRecurrence,
-                                    style = MaterialTheme.typography.bodyLarge
+                                    style = MaterialTheme.typography.bodyLarge,
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Icon(
                                     painter = painterResource(R.drawable.ic_chevron_up_and_down),
                                     contentDescription = "Select recurrence",
-                                    modifier = Modifier.size(20.dp)
+                                    modifier = Modifier.size(16.dp)
                                 )
                             }
                         }
-
-                        // O DropdownMenu fica por cima, com o efeito de blur no fundo
-                        ModernDropdownMenu(
-                            recurrenceMenuOpened = recurrenceMenuOpened,
-                            onDismissRequest = { recurrenceMenuOpened = false },
-                            recurrences = recurrences,
-                            selectedRecurrence = selectedRecurrence,
-                            onRecurrenceSelected = {
-                                selectedRecurrence = it
-                                recurrenceMenuOpened = false
-                            }
-                        )
                     }
+
+                    // O DropdownMenu com efeito glassmorphism (sem scrim)
+                    GlassmorphismDropdownMenu(
+                        expanded = recurrenceMenuOpened,
+                        onDismissRequest = { recurrenceMenuOpened = false },
+                        items = recurrences,
+                        selectedItem = selectedRecurrence,
+                        onItemSelected = {
+                            selectedRecurrence = it
+                            recurrenceMenuOpened = false
+                        },
+                        offset = DpOffset(0.dp, 4.dp)
+                    )
                 }
             )
 
             HorizontalDivider(
                 color = MaterialTheme.colorScheme.outlineVariant,
-                thickness = 0.5.dp,
+                thickness = 1.dp,
                 modifier = Modifier.padding(horizontal = 16.dp)
             )
 
             // Date field
-            TableRow(label = "Date")
+            TableRow(label = "Date", detailContent = {
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.CenterEnd
+                ) {
+                    TextButton(
+                        onClick = {
+                            showDatePicker = true
+                        },
+                        shape = Shapes.large,
+                        colors = ButtonDefaults.textButtonColors(
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        )
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = convertMillisToLocalizedDate(selectedDate),
+                                style = MaterialTheme.typography.bodyLarge
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Icon(
+                                painter = painterResource(R.drawable.callendar),
+                                contentDescription = "Select date",
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    }
+
+                    if (showDatePicker) {
+                        DatePickerModal(
+                            initialDate = selectedDate,
+                            onDateSelected = { date ->
+                                selectedDate = date
+                                showDatePicker = false
+                            },
+                            onDismiss = { showDatePicker = false }
+                        )
+                    }
+                }
+
+            })
 
             HorizontalDivider(
                 color = MaterialTheme.colorScheme.outlineVariant,
-                thickness = 0.5.dp,
+                thickness = 1.dp,
                 modifier = Modifier.padding(horizontal = 16.dp)
             )
 
@@ -163,12 +238,61 @@ fun Add(
 
             HorizontalDivider(
                 color = MaterialTheme.colorScheme.outlineVariant,
-                thickness = 0.5.dp,
+                thickness = 1.dp,
                 modifier = Modifier.padding(horizontal = 16.dp)
             )
 
             // Category field
-            TableRow(label = "Category")
+            TableRow(label = "Category", detailContent = {
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.CenterEnd
+                ) {
+                    TextButton(
+                        onClick = { categoryMenuOpened = !categoryMenuOpened },
+                        shape = Shapes.large,
+                        colors = ButtonDefaults.textButtonColors(
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        )
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            categoryColors[selectedCategory]?.let {
+                                Surface(
+                                    modifier = Modifier.size(10.dp),
+                                    shape = CircleShape,
+                                    color = it
+                                ) {}
+                            }
+                            Text(
+                                text = selectedCategory,
+                                style = MaterialTheme.typography.bodyLarge
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Icon(
+                                painter = painterResource(R.drawable.ic_chevron_up_and_down),
+                                contentDescription = "Select recurrence",
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    }
+                }
+
+                // O DropdownMenu com efeito glassmorphism (sem scrim)
+                GlassmorphismDropdownMenu(
+                    expanded = categoryMenuOpened,
+                    onDismissRequest = { categoryMenuOpened = false },
+                    items = categories,
+                    selectedItem = selectedCategory,
+                    onItemSelected = {
+                        selectedCategory = it
+                        categoryMenuOpened = false
+                    },
+                    itemColors = categories.map { categoryColors[it] ?: Color.Gray },
+                    offset = DpOffset(0.dp, 4.dp)
+                )
+            })
         }
 
         // Submit button
@@ -185,5 +309,58 @@ fun Add(
                 style = MaterialTheme.typography.labelLarge
             )
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun AddPreview() {
+    MaterialTheme {
+        Add(navController = rememberNavController())
+    }
+}
+
+fun convertMillisToDate(millis: Long): String {
+    // Usa o formato local do dispositivo
+    val formatter = SimpleDateFormat("MM/dd/yyyy", Locale.getDefault())
+    return formatter.format(Date(millis))
+}
+
+// Versão alternativa se quiser usar formato mais localizado
+fun convertMillisToLocalizedDate(millis: Long): String {
+    // Formato mais localizado - se adapta ao país do usuário
+    val formatter = SimpleDateFormat.getDateInstance(SimpleDateFormat.MEDIUM, Locale.getDefault())
+    return formatter.format(Date(millis))
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DatePickerModal(
+    initialDate: Long,
+    onDateSelected: (Long) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val datePickerState = rememberDatePickerState(
+        initialSelectedDateMillis = initialDate
+    )
+
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(onClick = {
+                datePickerState.selectedDateMillis?.let {
+                    onDateSelected(it)
+                }
+            }) {
+                Text("OK")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        }
+    ) {
+        DatePicker(state = datePickerState)
     }
 }

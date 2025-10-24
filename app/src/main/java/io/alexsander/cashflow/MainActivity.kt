@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/23. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/24. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -134,7 +134,7 @@ class MainActivity : ComponentActivity() {
                                         )
                                     },
                                     colors = TopAppBarDefaults.topAppBarColors(
-                                        containerColor = MaterialTheme.colorScheme.inverseOnSurface,
+                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                                         titleContentColor = MaterialTheme.colorScheme.onSurface,
                                     )
                                 )

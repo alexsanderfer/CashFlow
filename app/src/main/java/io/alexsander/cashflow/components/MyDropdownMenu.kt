@@ -1,128 +1,220 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/23. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/24. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.*
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.unit.DpOffset
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.PopupProperties
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupProperties
+import kotlin.math.roundToInt
 
 @Composable
-fun ModernDropdownMenu(
-    recurrenceMenuOpened: Boolean,
+fun GlassmorphismDropdownMenu(
+    expanded: Boolean,
     onDismissRequest: () -> Unit,
-    recurrences: List<String>,
-    selectedRecurrence: String,
-    onRecurrenceSelected: (String) -> Unit
+    items: List<String>,
+    itemColors: List<Color>? = null,
+    selectedItem: String,
+    onItemSelected: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    offset: DpOffset = DpOffset(0.dp, 4.dp)
 ) {
-    DropdownMenu(
-        expanded = recurrenceMenuOpened,
-        onDismissRequest = onDismissRequest,
-        modifier = Modifier
-            .clip(RoundedCornerShape(28.dp))
-            .background(Color.Red)
-            .widthIn(min = 280.dp, max = 280.dp),
-        offset = DpOffset(0.dp, 4.dp),
-        properties = PopupProperties(
-            focusable = true,
-            dismissOnBackPress = true,
-            dismissOnClickOutside = true
-        )
-    ) {
-        // Cria uma camada de fundo com blur + transparência
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .graphicsLayer {
-                    clip = true
-                    shape = RoundedCornerShape(16.dp)
-                }
-                .drawBehind {
-                    // apenas para manter a camada por trás
-                }
-                .background(
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.3f)
-                )
-                .blur(30.dp) // blur só no fundo
-        ) {}
+    Box(modifier = modifier) {
+        if (expanded) {
+            val density = LocalDensity.current
+            val offsetInPx = with(density) {
+                IntOffset(offset.x.roundToPx(), offset.y.roundToPx())
+            }
 
-        // Conteúdo do menu (texto nítido)
-
-        recurrences.forEachIndexed { index, text ->
-            DropdownMenuItem(
-                text = {
-                    Text(
-                        text = text,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = if (text == selectedRecurrence)
-                            MaterialTheme.colorScheme.primary
-                        else
-                            MaterialTheme.colorScheme.onSurface
-                    )
-                },
-                onClick = {
-                    onRecurrenceSelected(text)
-                    onDismissRequest()
-                },
-                leadingIcon = {
-                    if (text == selectedRecurrence) {
-                        Icon(
-                            imageVector = Icons.Default.Check,
-                            contentDescription = "Selected",
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(Color.Blue),
-                contentPadding = PaddingValues(
-                    horizontal = 16.dp,
-                    vertical = 12.dp
+            Popup(
+                alignment = Alignment.TopEnd,
+                onDismissRequest = onDismissRequest,
+                properties = PopupProperties(
+                    focusable = true,
+                    dismissOnBackPress = true,
+                    dismissOnClickOutside = true
                 ),
-                colors = MenuDefaults.itemColors(
-                    textColor = MaterialTheme.colorScheme.onSurface,
-                    leadingIconColor = MaterialTheme.colorScheme.primary,
-                    disabledTextColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                offset = offsetInPx
+            ) {
+                // Animações de entrada
+                val scale by animateFloatAsState(
+                    targetValue = if (expanded) 1f else 0.8f,
+                    animationSpec = tween(durationMillis = 200),
+                    label = "scale"
                 )
-            )
 
-            if (index < recurrences.lastIndex) {
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    thickness = 0.5.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+                val alpha by animateFloatAsState(
+                    targetValue = if (expanded) 1f else 0f,
+                    animationSpec = tween(durationMillis = 150),
+                    label = "alpha"
                 )
+
+                Box(
+                    modifier = Modifier
+                        .scale(scale)
+                        .alpha(alpha)
+                        .widthIn(min = 280.dp, max = 280.dp)
+                        .wrapContentHeight()
+                ) {
+                    // Camada de blur (fundo desfocado)
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .clip(RoundedCornerShape(28.dp))
+                            .background(
+                                brush = Brush.verticalGradient(
+                                    colors = listOf(
+                                        MaterialTheme.colorScheme.surface.copy(alpha = 0.7f),
+                                        MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.5f)
+                                    )
+                                )
+                            )
+                            .blur(40.dp)
+                    )
+
+                    // Camada de glassmorphism
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .clip(RoundedCornerShape(28.dp))
+                            .background(
+                                brush = Brush.verticalGradient(
+                                    colors = listOf(
+                                        MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f),
+                                        MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.75f)
+                                    )
+                                )
+                            )
+                    )
+
+                    // Borda sutil
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .clip(RoundedCornerShape(28.dp))
+                            .background(
+                                brush = Brush.verticalGradient(
+                                    colors = listOf(
+                                        Color.White.copy(alpha = 0.2f),
+                                        Color.White.copy(alpha = 0.05f)
+                                    )
+                                )
+                            )
+                            .padding(1.dp)
+                            .clip(RoundedCornerShape(27.dp))
+                            .background(Color.Transparent)
+                    )
+
+                    // Conteúdo do menu
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp)
+                    ) {
+                        items.forEachIndexed { index, text ->
+                            val itemColor = itemColors?.getOrNull(index) ?: Color.Transparent
+                            GlassmorphismMenuItem(
+                                text = text,
+                                isSelected = text == selectedItem,
+                                color = itemColor,
+                                onClick = {
+                                    onItemSelected(text)
+                                    onDismissRequest()
+                                }
+                            )
+
+                            if (index < items.lastIndex) {
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    thickness = 1.dp,
+                                    color = MaterialTheme.colorScheme.outlineVariant
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
     }
 }
 
-
-@Preview
 @Composable
-private fun MyDropdownPreview() {
-    ModernDropdownMenu(
-        recurrenceMenuOpened = true,
-        onDismissRequest = { },
-        recurrences = listOf("Daily", "Weekly", "Monthly", "Yearly"),
-        selectedRecurrence = "Daily",
-        onRecurrenceSelected = {}
-    )
+private fun GlassmorphismMenuItem(
+    text: String,
+    isSelected: Boolean,
+    color: Color,
+    onClick: () -> Unit
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(
+                interactionSource = interactionSource,
+                indication = ripple(
+                    color = MaterialTheme.colorScheme.primary
+                ),
+                onClick = onClick
+            )
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        // Ícone de check para item selecionado
+        if (isSelected) {
+            Icon(
+                imageVector = Icons.Default.Check,
+                contentDescription = "Selected",
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(20.dp)
+            )
+        } /*else {
+            // Espaçador para manter alinhamento
+            Spacer(modifier = Modifier.size(20.dp))
+        }*/
+
+        Surface(
+            modifier = Modifier.size(10.dp),
+            shape = CircleShape,
+            color = color
+        ) {}
+
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyLarge,
+            color = if (isSelected)
+                MaterialTheme.colorScheme.primary
+            else
+                MaterialTheme.colorScheme.onSurface
+        )
+    }
 }
