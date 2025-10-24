@@ -86,7 +86,6 @@ fun Add(
                 )
                 .fillMaxWidth()
         ) {
-            // Amount field
             TableRow(
                 label = "Amount",
                 detailContent = {
@@ -115,7 +114,6 @@ fun Add(
                 modifier = Modifier.padding(horizontal = 16.dp)
             )
 
-            // Recurrence field
             TableRow(
                 label = "Recurrence",
                 detailContent = {
@@ -147,7 +145,6 @@ fun Add(
                         }
                     }
 
-                    // O DropdownMenu com efeito glassmorphism (sem scrim)
                     GlassmorphismDropdownMenu(
                         expanded = recurrenceMenuOpened,
                         onDismissRequest = { recurrenceMenuOpened = false },
