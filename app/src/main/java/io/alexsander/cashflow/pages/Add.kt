@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/24. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/25. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -28,12 +28,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import io.alexsander.cashflow.R
 import io.alexsander.cashflow.components.TableRow
 import io.alexsander.cashflow.components.UnstyledTextField
+import io.alexsander.cashflow.models.Recurrence
+import io.alexsander.cashflow.models.Recurrence.*
 import io.alexsander.cashflow.ui.theme.Shapes
+import io.alexsander.cashflow.viewmodels.AddViewModel
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -42,14 +46,23 @@ import java.util.*
 fun Add(
     modifier: Modifier = Modifier,
     navController: NavController,
-    onClick: () -> Unit = {}
+    onClick: () -> Unit = {},
+    addViewModel: AddViewModel = viewModel()
 ) {
     val mContext = LocalContext.current
 
     var amount by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
-    var selectedRecurrence by remember { mutableStateOf("None") }
-    val recurrences = listOf("None", "Daily", "Weekly", "Monthly", "Yearly")
+
+    val state by addViewModel.uiState.collectAsState()
+
+    val recurrences = listOf(
+        NONE,
+        DAILY,
+        WEEKLY,
+        MONTHLY,
+        YEARLY
+    )
     var recurrenceMenuOpened by remember { mutableStateOf(false) }
 
     var categoryMenuOpened by remember { mutableStateOf(false) }
@@ -70,7 +83,7 @@ fun Add(
     val currentDate = calendar.timeInMillis
 
     // Estado para armazenar a data selecionada, iniciando com a data atual
-    var selectedDate by remember { mutableStateOf<Long>(currentDate) }
+    var selectedDate by remember { mutableLongStateOf(currentDate) }
 
     Column(
         modifier = modifier,
@@ -132,7 +145,7 @@ fun Add(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = selectedRecurrence,
+                                    text = state.recurrence.name,
                                     style = MaterialTheme.typography.bodyLarge,
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
@@ -148,10 +161,13 @@ fun Add(
                     GlassmorphismDropdownMenu(
                         expanded = recurrenceMenuOpened,
                         onDismissRequest = { recurrenceMenuOpened = false },
-                        items = recurrences,
-                        selectedItem = selectedRecurrence,
-                        onItemSelected = {
-                            selectedRecurrence = it
+                        items = recurrences.map { it.name },
+                        selectedItem = state.recurrence.name,
+                        onItemSelected = { selectedName ->
+                            val selectedRecurrence = recurrences.find { it.name == selectedName }
+                            selectedRecurrence?.let {
+                                addViewModel.setRecurrence(it)
+                            }
                             recurrenceMenuOpened = false
                         },
                         offset = DpOffset(0.dp, 4.dp)
@@ -263,7 +279,7 @@ fun Add(
                                 ) {}
                             }
                             Text(
-                                text = selectedCategory,
+                                text = state.category ?: "Select a category",
                                 style = MaterialTheme.typography.bodyLarge
                             )
                             Spacer(modifier = Modifier.width(8.dp))
@@ -283,7 +299,7 @@ fun Add(
                     items = categories,
                     selectedItem = selectedCategory,
                     onItemSelected = {
-                        selectedCategory = it
+                        addViewModel.setCategory(it)
                         categoryMenuOpened = false
                     },
                     itemColors = categories.map { categoryColors[it] ?: Color.Gray },

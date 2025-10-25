@@ -1,17 +1,70 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/24. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/25. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
 
 package io.alexsander.cashflow.viewmodels
 
+import androidx.compose.runtime.State
 import androidx.lifecycle.ViewModel
+import io.alexsander.cashflow.models.Recurrence
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import java.time.LocalDate
 
 data class AddScreenState(
-    val amount: Number,
-    val recurrence: String = "",
+    val amount: Double,
+    val recurrence: Recurrence,
+    val date: LocalDate,
+    val note: String? = null,
+    val category: String? = null, // TODO: Is to be the category Modal.
 )
 
 class AddViewModel : ViewModel() {
+    private val _uiState = MutableStateFlow(
+        AddScreenState(
+            amount = 0.0,
+            recurrence = Recurrence.NONE,
+            date = LocalDate.now(),
+        )
+    )
+    val uiState: StateFlow<AddScreenState> = _uiState.asStateFlow()
+
+    fun setAmount(amount: Double) {
+        _uiState.update { currentState ->
+            currentState.copy(amount = amount)
+        }
+    }
+
+    fun setRecurrence(recurrence: Recurrence) {
+        _uiState.update { currentState ->
+            currentState.copy(recurrence = recurrence)
+        }
+    }
+
+    fun setDate(date: LocalDate) {
+        _uiState.update { currentState ->
+            currentState.copy(date = date)
+        }
+    }
+
+    fun setNote(note: String) {
+        _uiState.update { currentState ->
+            currentState.copy(note = note)
+        }
+    }
+
+    fun setCategory(category: String) { // TODO: Replace String with Category Model
+        _uiState.update { currentState ->
+            currentState.copy(category = category)
+        }
+    }
+
+    fun submitExpense() {
+        // TODO: Save to localdb
+    }
+
 }

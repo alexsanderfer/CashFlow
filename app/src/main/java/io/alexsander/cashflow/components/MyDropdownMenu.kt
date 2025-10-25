@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/24. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/25. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -39,12 +39,12 @@ import kotlin.math.roundToInt
 @Composable
 fun GlassmorphismDropdownMenu(
     expanded: Boolean,
+    modifier: Modifier = Modifier,
     onDismissRequest: () -> Unit,
     items: List<String>,
     itemColors: List<Color>? = null,
     selectedItem: String,
     onItemSelected: (String) -> Unit,
-    modifier: Modifier = Modifier,
     offset: DpOffset = DpOffset(0.dp, 4.dp)
 ) {
     Box(modifier = modifier) {

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/24. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/25. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -7,21 +7,21 @@
 package io.alexsander.cashflow.models
 
 sealed class Recurrence(val name: String, val target: String) {
-    object None : Recurrence("None", "None")
-    object Daily : Recurrence("Daily", "Today")
-    object Weekly : Recurrence("Weekly", "This week")
-    object Monthly : Recurrence("Monthly", "This month")
-    object Yearly : Recurrence("Yearly", "This year")
+    object NONE : Recurrence("None", "None")
+    object DAILY : Recurrence("Daily", "Today")
+    object WEEKLY : Recurrence("Weekly", "This week")
+    object MONTHLY : Recurrence("Monthly", "This month")
+    object YEARLY : Recurrence("Yearly", "This year")
 }
 
 fun String.toRecurrence(): Recurrence {
     return when (this) {
-        "None" -> Recurrence.None
-        "Daily" -> Recurrence.Daily
-        "Weekly" -> Recurrence.Weekly
-        "Monthly" -> Recurrence.Monthly
-        "Yearly" -> Recurrence.Yearly
-        else -> Recurrence.None
+        "None" -> Recurrence.NONE
+        "Daily" -> Recurrence.DAILY
+        "Weekly" -> Recurrence.WEEKLY
+        "Monthly" -> Recurrence.MONTHLY
+        "Yearly" -> Recurrence.YEARLY
+        else -> Recurrence.NONE
     }
 }
 
