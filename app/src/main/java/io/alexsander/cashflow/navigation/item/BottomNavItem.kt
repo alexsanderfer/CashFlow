@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/22. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/26. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -8,7 +8,6 @@ package io.alexsander.cashflow.navigation.item
 
 import io.alexsander.cashflow.R
 import io.alexsander.cashflow.navigation.*
-
 
 sealed class BottomNavItem(
     val route: Any,
@@ -23,11 +22,11 @@ sealed class BottomNavItem(
         unselectIconRes = R.drawable.ic_upload
     )
 
-    data object Reports : BottomNavItem(
-        route = ReportsRoute,
-        titleRes = R.string.reports,
-        selectIconRes = R.drawable.ic_bar_chart_fill,
-        unselectIconRes = R.drawable.ic_bar_chart_line
+    data object Incomes : BottomNavItem(
+        route = IncomesRoute,
+        titleRes = R.string.incomes,
+        selectIconRes = R.drawable.wallet_plus_fill,
+        unselectIconRes = R.drawable.wallet_plus
     )
 
     data object AddExpense : BottomNavItem(
@@ -37,6 +36,14 @@ sealed class BottomNavItem(
         unselectIconRes = R.drawable.ic_add_fill
     )
 
+    data object Reports : BottomNavItem(
+        route = ReportsRoute,
+        titleRes = R.string.reports,
+        selectIconRes = R.drawable.ic_bar_chart_fill,
+        unselectIconRes = R.drawable.ic_bar_chart_line
+    )
+
+
     data object Settings : BottomNavItem(
         route = SettingsRoute,
         titleRes = R.string.settings,
@@ -45,7 +52,7 @@ sealed class BottomNavItem(
     )
 
     companion object {
-        val items = listOf(Expenses, Reports, AddExpense, Settings)
+        val items = listOf(Expenses, Incomes, AddExpense, Reports, Settings)
     }
 
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/25. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/26. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -187,7 +187,6 @@ private fun GlassmorphismMenuItem(
             )
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         // Ícone de check para item selecionado
         if (isSelected) {
@@ -197,16 +196,20 @@ private fun GlassmorphismMenuItem(
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(20.dp)
             )
-        } /*else {
-            // Espaçador para manter alinhamento
-            Spacer(modifier = Modifier.size(20.dp))
+            Spacer(modifier = Modifier.width(12.dp))
+        }/* else {
+            Spacer(modifier = Modifier.width(32.dp)) // 20dp (ícone) + 12dp (spacer)
         }*/
 
-        Surface(
-            modifier = Modifier.size(10.dp),
-            shape = CircleShape,
-            color = color
-        ) {}
+        // Mostrar o círculo colorido apenas se a cor não for transparente
+        if (color != Color.Transparent) {
+            Surface(
+                modifier = Modifier.size(10.dp),
+                shape = CircleShape,
+                color = color
+            ) {}
+            Spacer(modifier = Modifier.width(12.dp))
+        }
 
         Text(
             text = text,

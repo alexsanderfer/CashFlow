@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/25. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/26. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -16,28 +16,35 @@ import kotlinx.coroutines.flow.update
 import java.time.LocalDate
 
 data class AddScreenState(
-    val amount: Double,
-    val recurrence: Recurrence,
-    val date: LocalDate,
-    val note: String? = null,
+    val amount: String = "",
+    val recurrence: Recurrence = Recurrence.NONE,
+    val date: LocalDate = LocalDate.now(),
+    val note: String = "",
     val category: String? = null, // TODO: Is to be the category Modal.
+    //val categories: RealmResults<Category>? = null
 )
 
 class AddViewModel : ViewModel() {
-    private val _uiState = MutableStateFlow(
-        AddScreenState(
-            amount = 0.0,
-            recurrence = Recurrence.NONE,
-            date = LocalDate.now(),
-        )
-    )
+
+    private val _uiState = MutableStateFlow(AddScreenState())
     val uiState: StateFlow<AddScreenState> = _uiState.asStateFlow()
 
-    fun setAmount(amount: Double) {
-        _uiState.update { currentState ->
-            currentState.copy(amount = amount)
+    fun setAmount(amount: String) {
+        var parsed = amount.toDoubleOrNull()
+
+        if (amount.isEmpty()) {
+            parsed = 0.0
+        }
+
+        if (parsed != null) {
+            _uiState.update { currentState ->
+                currentState.copy(
+                    amount = amount.trim().ifEmpty { "0" },
+                )
+            }
         }
     }
+
 
     fun setRecurrence(recurrence: Recurrence) {
         _uiState.update { currentState ->

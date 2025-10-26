@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/25. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/26. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -10,24 +10,10 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MediumTopAppBar
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarDefaults
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.*
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -36,6 +22,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -45,29 +32,24 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import io.alexsander.cashflow.navigation.AddExpenseRoute
-import io.alexsander.cashflow.navigation.CategoriesRoute
-import io.alexsander.cashflow.navigation.ExpensesRoute
-import io.alexsander.cashflow.navigation.ReportsRoute
-import io.alexsander.cashflow.navigation.SettingsRoute
+import io.alexsander.cashflow.navigation.*
 import io.alexsander.cashflow.navigation.item.BottomNavItem
 import io.alexsander.cashflow.navigation.item.NavigationBarItem
 import io.alexsander.cashflow.pages.*
 import io.alexsander.cashflow.ui.theme.CashFlowTheme
 
 class MainActivity : ComponentActivity() {
-    @ExperimentalMaterial3Api
+    @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             CashFlowTheme {
                 val navController = rememberNavController()
-                var selectedItem by remember { mutableIntStateOf(0) }
-
                 val navBackStackEntry by navController.currentBackStackEntryAsState()
                 val currentDestination = navBackStackEntry?.destination
-                val currentRoute = currentDestination?.hierarchy?.firstOrNull()
+
+                var selectedItem by remember { mutableIntStateOf(0) }
 
                 var showBottomBar by rememberSaveable { mutableStateOf(true) }
 
@@ -80,7 +62,7 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     topBar = {
                         when {
-                            currentRoute?.hasRoute(ExpensesRoute::class) == true -> {
+                            currentDestination?.hasRoute(ExpensesRoute::class) == true -> {
                                 MediumTopAppBar(
                                     title = {
                                         Text(
@@ -95,7 +77,7 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
 
-                            currentRoute?.hasRoute(AddExpenseRoute::class) == true -> {
+                            currentDestination?.hasRoute(AddExpenseRoute::class) == true -> {
                                 MediumTopAppBar(
                                     title = {
                                         Text(
@@ -110,7 +92,7 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
 
-                            currentRoute?.hasRoute(ReportsRoute::class) == true -> {
+                            currentDestination?.hasRoute(ReportsRoute::class) == true -> {
                                 MediumTopAppBar(
                                     title = {
                                         Text(
@@ -125,7 +107,7 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
 
-                            currentRoute?.hasRoute(SettingsRoute::class) == true -> {
+                            currentDestination?.hasRoute(SettingsRoute::class) == true -> {
                                 MediumTopAppBar(
                                     title = {
                                         Text(
@@ -140,7 +122,7 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
 
-                            currentRoute?.hasRoute(CategoriesRoute::class) == true -> {
+                            currentDestination?.hasRoute(CategoriesRoute::class) == true -> {
                                 MediumTopAppBar(
                                     title = {
                                         Text(
@@ -149,36 +131,27 @@ class MainActivity : ComponentActivity() {
                                         )
                                     },
                                     navigationIcon = {
-
-                                        Row(
-                                            modifier = Modifier,
+                                        TextButton(
+                                            onClick = {
+                                                navController.popBackStack()
+                                            },
                                             content = {
-                                                TextButton(
-                                                    onClick = {
-                                                        navController.popBackStack()
-                                                    },
-                                                    content = {
-                                                        Row(
-                                                            horizontalArrangement = Arrangement.spacedBy(
-                                                                8.dp
-                                                            ),
-                                                            verticalAlignment = Alignment.CenterVertically
-                                                        ) {
-                                                            Icon(
-                                                                painter = painterResource(R.drawable.ic_arrow_back),
-                                                                contentDescription = null,
-                                                                modifier = Modifier.size(28.dp)
-                                                            )
-                                                            Text(
-                                                                text = stringResource(R.string.settings),
-                                                                style = MaterialTheme.typography.titleSmall
-                                                            )
-                                                        }
-                                                    }
-                                                )
+                                                Row(
+                                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                                    verticalAlignment = Alignment.CenterVertically
+                                                ) {
+                                                    Icon(
+                                                        painter = painterResource(R.drawable.ic_arrow_back),
+                                                        contentDescription = null,
+                                                        modifier = Modifier.size(28.dp)
+                                                    )
+                                                    Text(
+                                                        text = stringResource(R.string.settings),
+                                                        style = MaterialTheme.typography.titleSmall
+                                                    )
+                                                }
                                             }
                                         )
-
                                     },
                                     colors = TopAppBarDefaults.topAppBarColors(
                                         containerColor = MaterialTheme.colorScheme.inverseOnSurface,
@@ -186,41 +159,85 @@ class MainActivity : ComponentActivity() {
                                     )
                                 )
                             }
-
                         }
                     },
                     bottomBar = {
                         if (showBottomBar) {
-                            NavigationBar(
-                                modifier = Modifier,
-                                containerColor = NavigationBarDefaults.containerColor,
-                                windowInsets = NavigationBarDefaults.windowInsets,
-                                content = {
-                                    BottomNavItem.items.forEachIndexed { index, item ->
-                                        if (index == 0) {
-                                            Spacer(modifier = Modifier.width(8.dp))
-                                        }
+                            Box {
+                                // 🌙 Navigation Bar
+                                NavigationBar(
+                                    modifier = Modifier,
+                                    containerColor = NavigationBarDefaults.containerColor,
+                                    windowInsets = NavigationBarDefaults.windowInsets,
+                                    content = {
+                                        BottomNavItem.items.forEachIndexed { index, item ->
+                                            if (index == 0) {
+                                                Spacer(modifier = Modifier.width(8.dp))
+                                            }
 
-                                        NavigationBarItem(
-                                            item = item,
-                                            selected = selectedItem == index,
-                                            onClick = {
-                                                selectedItem = index
-                                                navController.navigate(item.route)
-                                            },
-                                            label = {
-                                                Text(
-                                                    text = stringResource(item.titleRes),
+                                            // Renderiza apenas os itens de navegação (não o FAB)
+                                            if (index != 2) {
+                                                NavigationBarItem(
+                                                    item = item,
+                                                    selected = selectedItem == index,
+                                                    onClick = {
+                                                        selectedItem = index
+                                                        navController.navigate(item.route) {
+                                                            popUpTo(navController.graph.startDestinationId)
+                                                            launchSingleTop = true
+                                                        }
+                                                    },
+                                                    label = {
+                                                        Text(
+                                                            text = stringResource(item.titleRes),
+                                                        )
+                                                    },
                                                 )
-                                            },
-                                        )
+                                            } else {
+                                                Spacer(modifier = Modifier.width(56.dp))
+                                            }
 
-                                        if (index == BottomNavItem.items.size - 1) {
-                                            Spacer(modifier = Modifier.width(8.dp))
+                                            if (index == BottomNavItem.items.size - 1) {
+                                                Spacer(modifier = Modifier.width(8.dp))
+                                            }
                                         }
                                     }
-                                }
-                            )
+                                )
+
+                                // ⚫ Fundo circular atrás do FAB
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.TopCenter)
+                                        .offset(y = (-32).dp)
+                                        .size(72.dp)
+                                        .background(
+                                            color = MaterialTheme.colorScheme.surface,
+                                            shape = CircleShape
+                                        )
+                                )
+
+                                // ➕ FAB central
+                                FloatingActionButton(
+                                    onClick = {
+                                        selectedItem = 2
+                                        navController.navigate(AddExpenseRoute) {
+                                            launchSingleTop = true
+                                        }
+                                    },
+                                    shape = CircleShape,
+                                    containerColor = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier
+                                        .align(Alignment.TopCenter)
+                                        .offset(y = (-28).dp),
+                                    content = {
+                                        Icon(
+                                            painter = painterResource(R.drawable.ic_add_fill),
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onPrimary
+                                        )
+                                    },
+                                )
+                            }
                         }
                     },
                 ) { innerPadding ->
@@ -233,12 +250,16 @@ class MainActivity : ComponentActivity() {
                             Expense(navController = navController)
                         }
 
-                        composable<ReportsRoute> {
-                            Reports(navController = navController)
+                        composable<IncomesRoute> {
+                            Income(navController = navController)
                         }
 
                         composable<AddExpenseRoute> {
                             Add(navController = navController)
+                        }
+
+                        composable<ReportsRoute> {
+                            Reports(navController = navController)
                         }
 
                         composable<SettingsRoute> {

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/22. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/26. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -10,6 +10,9 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 object ExpensesRoute
+
+@Serializable
+object IncomesRoute
 
 @Serializable
 object ReportsRoute

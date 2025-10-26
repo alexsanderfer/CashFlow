@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/25. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/26. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -32,11 +32,15 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import io.alexsander.cashflow.R
+import io.alexsander.cashflow.components.CategoryDropdownMenu
+import io.alexsander.cashflow.components.DatePickerModal
+import io.alexsander.cashflow.components.RecurrenceDropdownMenu
 import io.alexsander.cashflow.components.TableRow
 import io.alexsander.cashflow.components.UnstyledTextField
 import io.alexsander.cashflow.models.Recurrence
 import io.alexsander.cashflow.models.Recurrence.*
 import io.alexsander.cashflow.ui.theme.Shapes
+import io.alexsander.cashflow.utils.convertMillisToLocalizedDate
 import io.alexsander.cashflow.viewmodels.AddViewModel
 import java.text.SimpleDateFormat
 import java.util.*
@@ -51,10 +55,8 @@ fun Add(
 ) {
     val mContext = LocalContext.current
 
-    var amount by remember { mutableStateOf("") }
-    var note by remember { mutableStateOf("") }
-
     val state by addViewModel.uiState.collectAsState()
+    var note by remember { mutableStateOf("") }
 
     val recurrences = listOf(
         NONE,
@@ -85,6 +87,7 @@ fun Add(
     // Estado para armazenar a data selecionada, iniciando com a data atual
     var selectedDate by remember { mutableLongStateOf(currentDate) }
 
+
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally
@@ -103,8 +106,8 @@ fun Add(
                 label = "Amount",
                 detailContent = {
                     UnstyledTextField(
-                        value = amount,
-                        onValueChange = { amount = it },
+                        value = state.amount,
+                        onValueChange = addViewModel::setAmount,
                         modifier = Modifier.fillMaxWidth(),
                         placeholder = { Text("0.00") },
                         arrangement = Arrangement.End,
@@ -113,7 +116,7 @@ fun Add(
                             textAlign = TextAlign.Right,
                         ),
                         keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Number,
+                            keyboardType = KeyboardType.Decimal,
                             imeAction = ImeAction.Done
                         )
                     )
@@ -158,7 +161,8 @@ fun Add(
                         }
                     }
 
-                    GlassmorphismDropdownMenu(
+                    // Dropdown recurrency
+                    RecurrenceDropdownMenu(
                         expanded = recurrenceMenuOpened,
                         onDismissRequest = { recurrenceMenuOpened = false },
                         items = recurrences.map { it.name },
@@ -169,9 +173,9 @@ fun Add(
                                 addViewModel.setRecurrence(it)
                             }
                             recurrenceMenuOpened = false
-                        },
-                        offset = DpOffset(0.dp, 4.dp)
+                        }
                     )
+
                 }
             )
 
@@ -292,18 +296,20 @@ fun Add(
                     }
                 }
 
-                // O DropdownMenu com efeito glassmorphism (sem scrim)
-                GlassmorphismDropdownMenu(
+                // Dropdown category
+                CategoryDropdownMenu(
                     expanded = categoryMenuOpened,
                     onDismissRequest = { categoryMenuOpened = false },
                     items = categories,
-                    selectedItem = selectedCategory,
-                    onItemSelected = {
-                        addViewModel.setCategory(it)
+                    itemColors = categories.map { categoryColors[it] ?: Color.Gray },
+                    selectedItem = state.category ?: "Select a category",
+                    onItemSelected = { selectedCategory ->
+                        val selectedCategory = categories.find { it == selectedCategory }
+                        selectedCategory?.let {
+                            addViewModel.setCategory(it)
+                        }
                         categoryMenuOpened = false
                     },
-                    itemColors = categories.map { categoryColors[it] ?: Color.Gray },
-                    offset = DpOffset(0.dp, 4.dp)
                 )
             })
         }
@@ -315,7 +321,7 @@ fun Add(
                 .fillMaxWidth(),
             shape = Shapes.large,
             onClick = {},
-            enabled = amount.isNotEmpty()
+            enabled = !(state.amount.isEmpty() || state.amount == "0.00" || state.amount == "0" || state.category == null)
         ) {
             Text(
                 text = "Submit expense",
@@ -330,50 +336,5 @@ fun Add(
 private fun AddPreview() {
     MaterialTheme {
         Add(navController = rememberNavController())
-    }
-}
-
-fun convertMillisToDate(millis: Long): String {
-    // Usa o formato local do dispositivo
-    val formatter = SimpleDateFormat("MM/dd/yyyy", Locale.getDefault())
-    return formatter.format(Date(millis))
-}
-
-// Versão alternativa se quiser usar formato mais localizado
-fun convertMillisToLocalizedDate(millis: Long): String {
-    // Formato mais localizado - se adapta ao país do usuário
-    val formatter = SimpleDateFormat.getDateInstance(SimpleDateFormat.MEDIUM, Locale.getDefault())
-    return formatter.format(Date(millis))
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun DatePickerModal(
-    initialDate: Long,
-    onDateSelected: (Long) -> Unit,
-    onDismiss: () -> Unit
-) {
-    val datePickerState = rememberDatePickerState(
-        initialSelectedDateMillis = initialDate
-    )
-
-    DatePickerDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            TextButton(onClick = {
-                datePickerState.selectedDateMillis?.let {
-                    onDateSelected(it)
-                }
-            }) {
-                Text("OK")
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Cancel")
-            }
-        }
-    ) {
-        DatePicker(state = datePickerState)
     }
 }
