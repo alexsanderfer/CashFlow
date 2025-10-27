@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/26. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/27. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -18,7 +18,7 @@ object IncomesRoute
 object ReportsRoute
 
 @Serializable
-object AddExpenseRoute
+object Add
 
 @Serializable
 object SettingsRoute

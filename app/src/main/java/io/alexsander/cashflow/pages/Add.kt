@@ -1,13 +1,12 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/26. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/27. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
 
 package io.alexsander.cashflow.pages
 
-import GlassmorphismDropdownMenu
-import android.widget.DatePicker
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
@@ -26,7 +25,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
@@ -37,12 +35,10 @@ import io.alexsander.cashflow.components.DatePickerModal
 import io.alexsander.cashflow.components.RecurrenceDropdownMenu
 import io.alexsander.cashflow.components.TableRow
 import io.alexsander.cashflow.components.UnstyledTextField
-import io.alexsander.cashflow.models.Recurrence
 import io.alexsander.cashflow.models.Recurrence.*
 import io.alexsander.cashflow.ui.theme.Shapes
 import io.alexsander.cashflow.utils.convertMillisToLocalizedDate
 import io.alexsander.cashflow.viewmodels.AddViewModel
-import java.text.SimpleDateFormat
 import java.util.*
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -53,7 +49,7 @@ fun Add(
     onClick: () -> Unit = {},
     addViewModel: AddViewModel = viewModel()
 ) {
-    val mContext = LocalContext.current
+    val context = LocalContext.current
 
     val state by addViewModel.uiState.collectAsState()
     var note by remember { mutableStateOf("") }
@@ -88,10 +84,13 @@ fun Add(
     var selectedDate by remember { mutableLongStateOf(currentDate) }
 
 
+
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+
+
         Column(
             modifier = Modifier
                 .padding(16.dp)
@@ -327,6 +326,7 @@ fun Add(
                 text = "Submit expense",
                 style = MaterialTheme.typography.labelLarge
             )
+
         }
     }
 }

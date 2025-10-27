@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/26. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/27. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -13,6 +13,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -22,16 +25,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import io.alexsander.cashflow.components.ModernBackButton
+import io.alexsander.cashflow.components.ModernLargeTopAppBar
 import io.alexsander.cashflow.navigation.*
 import io.alexsander.cashflow.navigation.item.BottomNavItem
 import io.alexsander.cashflow.navigation.item.NavigationBarItem
@@ -58,105 +62,50 @@ class MainActivity : ComponentActivity() {
                     else -> true
                 }
 
+
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     topBar = {
                         when {
                             currentDestination?.hasRoute(ExpensesRoute::class) == true -> {
-                                MediumTopAppBar(
-                                    title = {
-                                        Text(
-                                            text = stringResource(R.string.expenses),
-                                            style = MaterialTheme.typography.titleLarge,
-                                        )
-                                    },
-                                    colors = TopAppBarDefaults.topAppBarColors(
-                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                        titleContentColor = MaterialTheme.colorScheme.onSurface,
-                                    )
+                                ModernLargeTopAppBar(
+                                    title = stringResource(R.string.expenses)
                                 )
                             }
 
-                            currentDestination?.hasRoute(AddExpenseRoute::class) == true -> {
-                                MediumTopAppBar(
-                                    title = {
-                                        Text(
-                                            text = stringResource(R.string.add_expense),
-                                            style = MaterialTheme.typography.titleLarge,
-                                        )
-                                    },
-                                    colors = TopAppBarDefaults.topAppBarColors(
-                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                        titleContentColor = MaterialTheme.colorScheme.onSurface,
-                                    )
+                            currentDestination?.hasRoute(IncomesRoute::class) == true -> {
+                                ModernLargeTopAppBar(
+                                    title = stringResource(R.string.incomes)
+                                )
+                            }
+
+                            currentDestination?.hasRoute(Add::class) == true -> {
+                                ModernLargeTopAppBar(
+                                    title = stringResource(R.string.add_expense)
                                 )
                             }
 
                             currentDestination?.hasRoute(ReportsRoute::class) == true -> {
-                                MediumTopAppBar(
-                                    title = {
-                                        Text(
-                                            text = stringResource(R.string.reports),
-                                            style = MaterialTheme.typography.titleLarge,
-                                        )
-                                    },
-                                    colors = TopAppBarDefaults.topAppBarColors(
-                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                        titleContentColor = MaterialTheme.colorScheme.onSurface,
-                                    )
+                                ModernLargeTopAppBar(
+                                    title = stringResource(R.string.reports)
                                 )
                             }
 
                             currentDestination?.hasRoute(SettingsRoute::class) == true -> {
-                                MediumTopAppBar(
-                                    title = {
-                                        Text(
-                                            text = stringResource(R.string.settings),
-                                            style = MaterialTheme.typography.titleLarge,
-                                        )
-                                    },
-                                    colors = TopAppBarDefaults.topAppBarColors(
-                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                        titleContentColor = MaterialTheme.colorScheme.onSurface,
-                                    )
+                                ModernLargeTopAppBar(
+                                    title = stringResource(R.string.settings)
                                 )
                             }
 
                             currentDestination?.hasRoute(CategoriesRoute::class) == true -> {
-                                MediumTopAppBar(
-                                    title = {
-                                        Text(
-                                            text = "Categories",
-                                            style = MaterialTheme.typography.titleLarge,
-                                        )
-                                    },
+                                ModernLargeTopAppBar(
+                                    title = "Categories",
                                     navigationIcon = {
-                                        TextButton(
-                                            onClick = {
-                                                navController.popBackStack()
-                                            },
-                                            content = {
-                                                Row(
-                                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                                    verticalAlignment = Alignment.CenterVertically
-                                                ) {
-                                                    Icon(
-                                                        painter = painterResource(R.drawable.ic_arrow_back),
-                                                        contentDescription = null,
-                                                        modifier = Modifier.size(28.dp)
-                                                    )
-                                                    Text(
-                                                        text = stringResource(R.string.settings),
-                                                        style = MaterialTheme.typography.titleSmall
-                                                    )
-                                                }
-                                            }
+                                        ModernBackButton(
+                                            onClick = { navController.popBackStack() },
+                                            label = stringResource(R.string.settings)
                                         )
-                                    },
-                                    colors = TopAppBarDefaults.topAppBarColors(
-                                        containerColor = MaterialTheme.colorScheme.inverseOnSurface,
-                                        titleContentColor = MaterialTheme.colorScheme.onSurface,
-                                    )
+                                    }
                                 )
                             }
                         }
@@ -216,11 +165,12 @@ class MainActivity : ComponentActivity() {
                                         )
                                 )
 
+
                                 // ➕ FAB central
                                 FloatingActionButton(
                                     onClick = {
                                         selectedItem = 2
-                                        navController.navigate(AddExpenseRoute) {
+                                        navController.navigate(Add) {
                                             launchSingleTop = true
                                         }
                                     },
@@ -237,6 +187,8 @@ class MainActivity : ComponentActivity() {
                                         )
                                     },
                                 )
+
+
                             }
                         }
                     },
@@ -244,7 +196,7 @@ class MainActivity : ComponentActivity() {
                     NavHost(
                         navController = navController,
                         startDestination = ExpensesRoute,
-                        modifier = Modifier.padding(innerPadding)
+                        modifier = Modifier.padding(innerPadding),
                     ) {
                         composable<ExpensesRoute> {
                             Expense(navController = navController)
@@ -254,7 +206,7 @@ class MainActivity : ComponentActivity() {
                             Income(navController = navController)
                         }
 
-                        composable<AddExpenseRoute> {
+                        composable<Add> {
                             Add(navController = navController)
                         }
 
@@ -275,3 +227,5 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
+// https://youtu.be/v3yXXDm6GN8

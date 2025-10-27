@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/26. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/27. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -30,7 +30,7 @@ sealed class BottomNavItem(
     )
 
     data object AddExpense : BottomNavItem(
-        route = AddExpenseRoute,
+        route = Add,
         titleRes = R.string.add_expense,
         selectIconRes = R.drawable.ic_add_fill,
         unselectIconRes = R.drawable.ic_add_fill
