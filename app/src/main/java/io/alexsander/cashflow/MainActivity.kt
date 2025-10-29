@@ -68,11 +68,11 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     topBar = {
                         when {
-                            currentDestination?.hasRoute(ExpensesRoute::class) == true -> {
+                            /*currentDestination?.hasRoute(ExpensesRoute::class) == true -> {
                                 ModernLargeTopAppBar(
                                     title = stringResource(R.string.expenses)
                                 )
-                            }
+                            }*/
 
                             currentDestination?.hasRoute(IncomesRoute::class) == true -> {
                                 ModernLargeTopAppBar(

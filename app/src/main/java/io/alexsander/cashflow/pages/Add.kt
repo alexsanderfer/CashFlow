@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/27. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/29. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -319,7 +319,7 @@ fun Add(
                 .padding(16.dp)
                 .fillMaxWidth(),
             shape = Shapes.large,
-            onClick = {},
+            onClick = addViewModel::submitExpense,
             enabled = !(state.amount.isEmpty() || state.amount == "0.00" || state.amount == "0" || state.category == null)
         ) {
             Text(
