@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/27. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/29. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -11,6 +11,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -113,9 +114,13 @@ class MainActivity : ComponentActivity() {
                     bottomBar = {
                         if (showBottomBar) {
                             Box {
+
                                 // 🌙 Navigation Bar
                                 NavigationBar(
-                                    modifier = Modifier,
+                                    modifier = Modifier.border(
+                                        0.5.dp,
+                                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                    ),
                                     containerColor = NavigationBarDefaults.containerColor,
                                     windowInsets = NavigationBarDefaults.windowInsets,
                                     content = {
@@ -153,19 +158,6 @@ class MainActivity : ComponentActivity() {
                                     }
                                 )
 
-                                // ⚫ Fundo circular atrás do FAB
-                                Box(
-                                    modifier = Modifier
-                                        .align(Alignment.TopCenter)
-                                        .offset(y = (-32).dp)
-                                        .size(72.dp)
-                                        .background(
-                                            color = MaterialTheme.colorScheme.surface,
-                                            shape = CircleShape
-                                        )
-                                )
-
-
                                 // ➕ FAB central
                                 FloatingActionButton(
                                     onClick = {
@@ -177,8 +169,8 @@ class MainActivity : ComponentActivity() {
                                     shape = CircleShape,
                                     containerColor = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier
-                                        .align(Alignment.TopCenter)
-                                        .offset(y = (-28).dp),
+                                        .align(Alignment.BottomCenter)
+                                        .offset(y = (-38).dp),
                                     content = {
                                         Icon(
                                             painter = painterResource(R.drawable.ic_add_fill),
