@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/29. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 11/2. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -68,11 +68,11 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     topBar = {
                         when {
-                            /*currentDestination?.hasRoute(ExpensesRoute::class) == true -> {
+                            currentDestination?.hasRoute(ExpensesRoute::class) == true -> {
                                 ModernLargeTopAppBar(
                                     title = stringResource(R.string.expenses)
                                 )
-                            }*/
+                            }
 
                             currentDestination?.hasRoute(IncomesRoute::class) == true -> {
                                 ModernLargeTopAppBar(
@@ -187,7 +187,7 @@ class MainActivity : ComponentActivity() {
                 ) { innerPadding ->
                     NavHost(
                         navController = navController,
-                        startDestination = ExpensesRoute,
+                        startDestination = CategoriesRoute,
                         modifier = Modifier.padding(innerPadding),
                     ) {
                         composable<ExpensesRoute> {

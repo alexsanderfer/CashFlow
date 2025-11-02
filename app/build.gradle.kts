@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/22. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 11/2. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -56,6 +56,9 @@ dependencies {
 
     // SERIALIZATION
     implementation(libs.kotlinx.serialization.json)
+
+    // Compose Color Picker
+    implementation(libs.compose.color.picker)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

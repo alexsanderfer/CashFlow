@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/29. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 10/30. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -338,3 +338,6 @@ private fun AddPreview() {
         Add(navController = rememberNavController())
     }
 }
+
+
+// https://youtu.be/1y4y0vOIvhc?list=PL2LPErgfjNa2H1M5ZN0Vj2lghFfnnNlep&t=3
