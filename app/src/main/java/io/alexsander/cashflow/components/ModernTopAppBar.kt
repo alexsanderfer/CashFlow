@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 11/2. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 11/4. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -119,7 +119,7 @@ fun ModernBackButton(
         contentPadding = PaddingValues(vertical = 8.dp),
         modifier = Modifier
             .clip(MaterialTheme.shapes.small)
-            .padding(top = 26.dp)
+            .padding(top = 16.dp)
     ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(2.dp),

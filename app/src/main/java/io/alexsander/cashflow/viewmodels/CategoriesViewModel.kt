@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 11/2. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 11/4. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -8,6 +8,7 @@ package io.alexsander.cashflow.viewmodels
 
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModel
+import io.alexsander.cashflow.models.Category
 import io.alexsander.cashflow.pages.Categories
 import io.alexsander.cashflow.ui.theme.Primary
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,7 +20,7 @@ data class CategoriesState(
     val newCategoryColor: Color = Primary,
     val newCategoryName: String = "",
     val colorPickerShowing: Boolean = false,
-    //val categories: List<Categories> = emptyList()
+    val categories: List<Category> = emptyList()
 )
 
 

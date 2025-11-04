@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 11/2. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 11/4. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -60,57 +60,13 @@ class MainActivity : ComponentActivity() {
 
                 showBottomBar = when (navBackStackEntry?.destination?.route) {
                     CategoriesRoute::class.qualifiedName -> false
+                    Add::class.qualifiedName -> false
                     else -> true
                 }
 
 
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
-                    topBar = {
-                        when {
-                            currentDestination?.hasRoute(ExpensesRoute::class) == true -> {
-                                ModernLargeTopAppBar(
-                                    title = stringResource(R.string.expenses)
-                                )
-                            }
-
-                            currentDestination?.hasRoute(IncomesRoute::class) == true -> {
-                                ModernLargeTopAppBar(
-                                    title = stringResource(R.string.incomes)
-                                )
-                            }
-
-                            currentDestination?.hasRoute(Add::class) == true -> {
-                                ModernLargeTopAppBar(
-                                    title = stringResource(R.string.add_expense)
-                                )
-                            }
-
-                            currentDestination?.hasRoute(ReportsRoute::class) == true -> {
-                                ModernLargeTopAppBar(
-                                    title = stringResource(R.string.reports)
-                                )
-                            }
-
-                            currentDestination?.hasRoute(SettingsRoute::class) == true -> {
-                                ModernLargeTopAppBar(
-                                    title = stringResource(R.string.settings)
-                                )
-                            }
-
-                            currentDestination?.hasRoute(CategoriesRoute::class) == true -> {
-                                ModernLargeTopAppBar(
-                                    title = "Categories",
-                                    navigationIcon = {
-                                        ModernBackButton(
-                                            onClick = { navController.popBackStack() },
-                                            label = stringResource(R.string.settings)
-                                        )
-                                    }
-                                )
-                            }
-                        }
-                    },
                     bottomBar = {
                         if (showBottomBar) {
                             Box {
@@ -147,8 +103,6 @@ class MainActivity : ComponentActivity() {
                                                         )
                                                     },
                                                 )
-                                            } else {
-                                                Spacer(modifier = Modifier.width(56.dp))
                                             }
 
                                             if (index == BottomNavItem.items.size - 1) {
@@ -157,37 +111,13 @@ class MainActivity : ComponentActivity() {
                                         }
                                     }
                                 )
-
-                                // ➕ FAB central
-                                FloatingActionButton(
-                                    onClick = {
-                                        selectedItem = 2
-                                        navController.navigate(Add) {
-                                            launchSingleTop = true
-                                        }
-                                    },
-                                    shape = CircleShape,
-                                    containerColor = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier
-                                        .align(Alignment.BottomCenter)
-                                        .offset(y = (-38).dp),
-                                    content = {
-                                        Icon(
-                                            painter = painterResource(R.drawable.ic_add_fill),
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.onPrimary
-                                        )
-                                    },
-                                )
-
-
                             }
                         }
                     },
                 ) { innerPadding ->
                     NavHost(
                         navController = navController,
-                        startDestination = CategoriesRoute,
+                        startDestination = ExpensesRoute,
                         modifier = Modifier.padding(innerPadding),
                     ) {
                         composable<ExpensesRoute> {
@@ -211,7 +141,7 @@ class MainActivity : ComponentActivity() {
                         }
 
                         composable<CategoriesRoute> {
-                            Categories()
+                            Categories(navController = navController)
                         }
                     }
                 }

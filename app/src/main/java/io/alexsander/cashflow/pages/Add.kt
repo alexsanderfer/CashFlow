@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/30. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 11/4. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -20,6 +20,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -32,10 +33,13 @@ import androidx.navigation.compose.rememberNavController
 import io.alexsander.cashflow.R
 import io.alexsander.cashflow.components.CategoryDropdownMenu
 import io.alexsander.cashflow.components.DatePickerModal
+import io.alexsander.cashflow.components.ModernBackButton
+import io.alexsander.cashflow.components.ModernLargeTopAppBar
 import io.alexsander.cashflow.components.RecurrenceDropdownMenu
 import io.alexsander.cashflow.components.TableRow
 import io.alexsander.cashflow.components.UnstyledTextField
 import io.alexsander.cashflow.models.Recurrence.*
+import io.alexsander.cashflow.navigation.Add
 import io.alexsander.cashflow.ui.theme.Shapes
 import io.alexsander.cashflow.utils.convertMillisToLocalizedDate
 import io.alexsander.cashflow.viewmodels.AddViewModel
@@ -83,72 +87,217 @@ fun Add(
     // Estado para armazenar a data selecionada, iniciando com a data atual
     var selectedDate by remember { mutableLongStateOf(currentDate) }
 
-
-
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-
-
-        Column(
-            modifier = Modifier
-                .padding(16.dp)
-                .clip(Shapes.large)
-                .background(
-                    MaterialTheme.colorScheme.surfaceContainerHigh,
-                    shape = Shapes.large
-                )
-                .fillMaxWidth()
-        ) {
-            TableRow(
-                label = "Amount",
-                detailContent = {
-                    UnstyledTextField(
-                        value = state.amount,
-                        onValueChange = addViewModel::setAmount,
-                        modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text("0.00") },
-                        arrangement = Arrangement.End,
-                        maxLines = 1,
-                        textStyle = TextStyle(
-                            textAlign = TextAlign.Right,
-                        ),
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Decimal,
-                            imeAction = ImeAction.Done
-                        )
+    Scaffold(
+        topBar = {
+            ModernLargeTopAppBar(
+                title = stringResource(R.string.add_expense),
+                navigationIcon = {
+                    ModernBackButton(
+                        onClick = navController::popBackStack,
+                        label = stringResource(R.string.back)
                     )
-
                 }
             )
+        },
+    ) { innerPadding ->
+        Column(
+            modifier = modifier.padding(innerPadding),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Column(
+                modifier = Modifier
+                    .padding(16.dp)
+                    .clip(Shapes.large)
+                    .background(
+                        MaterialTheme.colorScheme.surfaceContainerHigh,
+                        shape = Shapes.large
+                    )
+                    .fillMaxWidth()
+            ) {
+                TableRow(
+                    label = "Amount",
+                    detailContent = {
+                        UnstyledTextField(
+                            value = state.amount,
+                            onValueChange = addViewModel::setAmount,
+                            modifier = Modifier.fillMaxWidth(),
+                            placeholder = { Text("0.00") },
+                            arrangement = Arrangement.End,
+                            maxLines = 1,
+                            textStyle = TextStyle(
+                                textAlign = TextAlign.Right,
+                            ),
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = KeyboardType.Decimal,
+                                imeAction = ImeAction.Done
+                            )
+                        )
 
-            HorizontalDivider(
-                color = MaterialTheme.colorScheme.outlineVariant,
-                thickness = 1.dp,
-                modifier = Modifier.padding(horizontal = 16.dp)
-            )
+                    }
+                )
 
-            TableRow(
-                label = "Recurrence",
-                detailContent = {
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                    thickness = 1.dp,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+
+                TableRow(
+                    label = "Recurrence",
+                    detailContent = {
+                        Box(
+                            modifier = Modifier.fillMaxWidth(),
+                            contentAlignment = Alignment.CenterEnd
+                        ) {
+                            TextButton(
+                                onClick = { recurrenceMenuOpened = !recurrenceMenuOpened },
+                                shape = Shapes.large,
+                                colors = ButtonDefaults.textButtonColors(
+                                    contentColor = MaterialTheme.colorScheme.onSurface
+                                ),
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = state.recurrence.name,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_chevron_up_and_down),
+                                        contentDescription = "Select recurrence",
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
+                            }
+                        }
+
+                        // Dropdown recurrency
+                        RecurrenceDropdownMenu(
+                            expanded = recurrenceMenuOpened,
+                            onDismissRequest = { recurrenceMenuOpened = false },
+                            items = recurrences.map { it.name },
+                            selectedItem = state.recurrence.name,
+                            onItemSelected = { selectedName ->
+                                val selectedRecurrence =
+                                    recurrences.find { it.name == selectedName }
+                                selectedRecurrence?.let {
+                                    addViewModel.setRecurrence(it)
+                                }
+                                recurrenceMenuOpened = false
+                            }
+                        )
+
+                    }
+                )
+
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                    thickness = 1.dp,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+
+                // Date field
+                TableRow(label = "Date", detailContent = {
                     Box(
                         modifier = Modifier.fillMaxWidth(),
                         contentAlignment = Alignment.CenterEnd
                     ) {
                         TextButton(
-                            onClick = { recurrenceMenuOpened = !recurrenceMenuOpened },
+                            onClick = {
+                                showDatePicker = true
+                            },
                             shape = Shapes.large,
                             colors = ButtonDefaults.textButtonColors(
                                 contentColor = MaterialTheme.colorScheme.onSurface
-                            ),
+                            )
                         ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = state.recurrence.name,
-                                    style = MaterialTheme.typography.bodyLarge,
+                                    text = convertMillisToLocalizedDate(selectedDate),
+                                    style = MaterialTheme.typography.bodyLarge
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Icon(
+                                    painter = painterResource(R.drawable.callendar),
+                                    contentDescription = "Select date",
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                        }
+
+                        if (showDatePicker) {
+                            DatePickerModal(
+                                initialDate = selectedDate,
+                                onDateSelected = { date ->
+                                    selectedDate = date
+                                    showDatePicker = false
+                                },
+                                onDismiss = { showDatePicker = false }
+                            )
+                        }
+                    }
+
+                })
+
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                    thickness = 1.dp,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+
+                // Note field
+                TableRow(
+                    label = "Note",
+                    detailContent = {
+                        UnstyledTextField(
+                            value = note,
+                            onValueChange = { note = it },
+                            placeholder = { Text("Leave some notes") },
+                            arrangement = Arrangement.End,
+                            modifier = Modifier.fillMaxWidth(),
+                            textStyle = TextStyle(
+                                textAlign = TextAlign.Right,
+                            ),
+                        )
+                    }
+                )
+
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                    thickness = 1.dp,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+
+                // Category field
+                TableRow(label = "Category", detailContent = {
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.CenterEnd
+                    ) {
+                        TextButton(
+                            onClick = { categoryMenuOpened = !categoryMenuOpened },
+                            shape = Shapes.large,
+                            colors = ButtonDefaults.textButtonColors(
+                                contentColor = MaterialTheme.colorScheme.onSurface
+                            )
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                categoryColors[selectedCategory]?.let {
+                                    Surface(
+                                        modifier = Modifier.size(10.dp),
+                                        shape = CircleShape,
+                                        color = it
+                                    ) {}
+                                }
+                                Text(
+                                    text = state.category ?: "Select a category",
+                                    style = MaterialTheme.typography.bodyLarge
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Icon(
@@ -160,184 +309,39 @@ fun Add(
                         }
                     }
 
-                    // Dropdown recurrency
-                    RecurrenceDropdownMenu(
-                        expanded = recurrenceMenuOpened,
-                        onDismissRequest = { recurrenceMenuOpened = false },
-                        items = recurrences.map { it.name },
-                        selectedItem = state.recurrence.name,
-                        onItemSelected = { selectedName ->
-                            val selectedRecurrence = recurrences.find { it.name == selectedName }
-                            selectedRecurrence?.let {
-                                addViewModel.setRecurrence(it)
+                    // Dropdown category
+                    CategoryDropdownMenu(
+                        expanded = categoryMenuOpened,
+                        onDismissRequest = { categoryMenuOpened = false },
+                        items = categories,
+                        itemColors = categories.map { categoryColors[it] ?: Color.Gray },
+                        selectedItem = state.category ?: "Select a category",
+                        onItemSelected = { selectedCategory ->
+                            val selectedCategory = categories.find { it == selectedCategory }
+                            selectedCategory?.let {
+                                addViewModel.setCategory(it)
                             }
-                            recurrenceMenuOpened = false
-                        }
-                    )
-
-                }
-            )
-
-            HorizontalDivider(
-                color = MaterialTheme.colorScheme.outlineVariant,
-                thickness = 1.dp,
-                modifier = Modifier.padding(horizontal = 16.dp)
-            )
-
-            // Date field
-            TableRow(label = "Date", detailContent = {
-                Box(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentAlignment = Alignment.CenterEnd
-                ) {
-                    TextButton(
-                        onClick = {
-                            showDatePicker = true
+                            categoryMenuOpened = false
                         },
-                        shape = Shapes.large,
-                        colors = ButtonDefaults.textButtonColors(
-                            contentColor = MaterialTheme.colorScheme.onSurface
-                        )
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = convertMillisToLocalizedDate(selectedDate),
-                                style = MaterialTheme.typography.bodyLarge
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Icon(
-                                painter = painterResource(R.drawable.callendar),
-                                contentDescription = "Select date",
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
-                    }
-
-                    if (showDatePicker) {
-                        DatePickerModal(
-                            initialDate = selectedDate,
-                            onDateSelected = { date ->
-                                selectedDate = date
-                                showDatePicker = false
-                            },
-                            onDismiss = { showDatePicker = false }
-                        )
-                    }
-                }
-
-            })
-
-            HorizontalDivider(
-                color = MaterialTheme.colorScheme.outlineVariant,
-                thickness = 1.dp,
-                modifier = Modifier.padding(horizontal = 16.dp)
-            )
-
-            // Note field
-            TableRow(
-                label = "Note",
-                detailContent = {
-                    UnstyledTextField(
-                        value = note,
-                        onValueChange = { note = it },
-                        placeholder = { Text("Leave some notes") },
-                        arrangement = Arrangement.End,
-                        modifier = Modifier.fillMaxWidth(),
-                        textStyle = TextStyle(
-                            textAlign = TextAlign.Right,
-                        ),
                     )
-                }
-            )
+                })
+            }
 
-            HorizontalDivider(
-                color = MaterialTheme.colorScheme.outlineVariant,
-                thickness = 1.dp,
-                modifier = Modifier.padding(horizontal = 16.dp)
-            )
-
-            // Category field
-            TableRow(label = "Category", detailContent = {
-                Box(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentAlignment = Alignment.CenterEnd
-                ) {
-                    TextButton(
-                        onClick = { categoryMenuOpened = !categoryMenuOpened },
-                        shape = Shapes.large,
-                        colors = ButtonDefaults.textButtonColors(
-                            contentColor = MaterialTheme.colorScheme.onSurface
-                        )
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            categoryColors[selectedCategory]?.let {
-                                Surface(
-                                    modifier = Modifier.size(10.dp),
-                                    shape = CircleShape,
-                                    color = it
-                                ) {}
-                            }
-                            Text(
-                                text = state.category ?: "Select a category",
-                                style = MaterialTheme.typography.bodyLarge
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Icon(
-                                painter = painterResource(R.drawable.ic_chevron_up_and_down),
-                                contentDescription = "Select recurrence",
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
-                    }
-                }
-
-                // Dropdown category
-                CategoryDropdownMenu(
-                    expanded = categoryMenuOpened,
-                    onDismissRequest = { categoryMenuOpened = false },
-                    items = categories,
-                    itemColors = categories.map { categoryColors[it] ?: Color.Gray },
-                    selectedItem = state.category ?: "Select a category",
-                    onItemSelected = { selectedCategory ->
-                        val selectedCategory = categories.find { it == selectedCategory }
-                        selectedCategory?.let {
-                            addViewModel.setCategory(it)
-                        }
-                        categoryMenuOpened = false
-                    },
+            // Submit button
+            Button(
+                modifier = Modifier
+                    .padding(16.dp)
+                    .fillMaxWidth(),
+                shape = Shapes.large,
+                onClick = addViewModel::submitExpense,
+                enabled = !(state.amount.isEmpty() || state.amount == "0.00" || state.amount == "0" || state.category == null)
+            ) {
+                Text(
+                    text = "Submit expense",
+                    style = MaterialTheme.typography.labelLarge
                 )
-            })
-        }
 
-        // Submit button
-        Button(
-            modifier = Modifier
-                .padding(16.dp)
-                .fillMaxWidth(),
-            shape = Shapes.large,
-            onClick = addViewModel::submitExpense,
-            enabled = !(state.amount.isEmpty() || state.amount == "0.00" || state.amount == "0" || state.category == null)
-        ) {
-            Text(
-                text = "Submit expense",
-                style = MaterialTheme.typography.labelLarge
-            )
-
+            }
         }
     }
 }
-
-@Preview(showBackground = true)
-@Composable
-private fun AddPreview() {
-    MaterialTheme {
-        Add(navController = rememberNavController())
-    }
-}
-
-
-// https://youtu.be/1y4y0vOIvhc?list=PL2LPErgfjNa2H1M5ZN0Vj2lghFfnnNlep&t=3

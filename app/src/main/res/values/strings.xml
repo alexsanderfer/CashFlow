@@ -1,5 +1,5 @@
 <!--
-  ~ Copyright (c) 2025. Created by Alexsander at 10/26. All rights reserved.
+  ~ Copyright (c) 2025. Created by Alexsander at 11/4. All rights reserved.
   ~ GitHub: https://github.com/alexsanderfer/
   ~ Portfolio: https://alexsanderfer.netlify.app/
   -->
@@ -11,4 +11,6 @@
     <string name="add_expense">Add</string>
     <string name="settings">Settings</string>
     <string name="incomes">Incomes</string>
+    <string name="categories">Categories</string>
+    <string name="back">Back</string>
 </resources>
