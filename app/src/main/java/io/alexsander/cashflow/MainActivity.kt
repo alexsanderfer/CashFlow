@@ -89,9 +89,8 @@ class MainActivity : ComponentActivity() {
                                             if (index != 2) {
                                                 NavigationBarItem(
                                                     item = item,
-                                                    selected = selectedItem == index,
+                                                    selected = currentDestination?.hasRoute(item.route::class) == true,
                                                     onClick = {
-                                                        selectedItem = index
                                                         navController.navigate(item.route) {
                                                             popUpTo(navController.graph.startDestinationId)
                                                             launchSingleTop = true
@@ -117,7 +116,7 @@ class MainActivity : ComponentActivity() {
                 ) { innerPadding ->
                     NavHost(
                         navController = navController,
-                        startDestination = CategoriesRoute,
+                        startDestination = ExpensesRoute,
                         modifier = Modifier.padding(innerPadding),
                     ) {
                         composable<ExpensesRoute> {
