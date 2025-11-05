@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 11/4. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 11/5. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -29,6 +29,8 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
@@ -68,6 +70,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -164,7 +167,35 @@ fun Categories(
                                 items = uiState.categories
                             ) { index, category ->
 
-                                TableRow(label = category.name)
+                                TableRow() {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier
+                                            .padding(horizontal = 16.dp)
+                                            .fillMaxWidth()
+                                    ) {
+                                        Surface(
+                                            color = category.color,
+                                            shape = CircleShape,
+                                            modifier = Modifier.size(16.dp),
+                                            border = BorderStroke(
+                                                width = 1.dp,
+                                                color = MaterialTheme.colorScheme.outline
+                                            )
+                                        ) { }
+
+                                        Spacer(modifier = Modifier.width(16.dp))
+
+                                        Text(
+                                            text = category.name,
+                                            modifier = Modifier.padding(
+                                                horizontal = 16.dp,
+                                                vertical = 10.dp
+                                            )
+                                        )
+
+                                    }
+                                }
 
                                 if (index < uiState.categories.lastIndex) {
                                     HorizontalDivider(
@@ -223,7 +254,7 @@ fun Categories(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp),
+                        .padding(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -276,19 +307,36 @@ fun Categories(
                                             )
                                         }
                                     }
-                                }
+                                },
+                                keyboardActions = KeyboardActions(
+                                    onDone = {
+                                        viewModel.createNewCategory()
+                                        viewModel.setNewCategoryName("")
+                                    }
+                                ),
+                                keyboardOptions = KeyboardOptions(
+                                    autoCorrectEnabled = true,
+                                    capitalization = KeyboardCapitalization.Words
+                                )
                             )
                         }
                     }
 
                     IconButton(
-                        onClick = {},
+                        onClick = {
+
+                            if (uiState.newCategoryName.isNotEmpty() || uiState.newCategoryName.isNotBlank()) {
+                                viewModel.createNewCategory()
+                                viewModel.setNewCategoryName("")
+                            }
+
+                        },
                         modifier = Modifier
                             .padding(start = 16.dp)
                             .background(
                                 color = MaterialTheme.colorScheme.primary,
                                 shape = RoundedCornerShape(16.dp)
-                            )
+                            ),
                     ) {
                         Icon(
                             painterResource(R.drawable.ic_send),

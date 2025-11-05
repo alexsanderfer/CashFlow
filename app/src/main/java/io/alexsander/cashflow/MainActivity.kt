@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 11/4. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 11/5. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -117,7 +117,7 @@ class MainActivity : ComponentActivity() {
                 ) { innerPadding ->
                     NavHost(
                         navController = navController,
-                        startDestination = ExpensesRoute,
+                        startDestination = CategoriesRoute,
                         modifier = Modifier.padding(innerPadding),
                     ) {
                         composable<ExpensesRoute> {

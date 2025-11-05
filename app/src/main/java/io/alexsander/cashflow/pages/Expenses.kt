@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 11/4. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 11/5. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -88,19 +88,20 @@ fun Expense(
             ModernLargeTopAppBar(
                 title = stringResource(R.string.expenses),
                 actions = {
-                    ModernBackButton(onClick = { navController.popBackStack() })
+                    Icon(
+                        imageVector = Icons.Default.DateRange,
+                        contentDescription = "Filter expenses",
+                    )
                 }
             )
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { navController.navigate(Add) },
-                containerColor = MaterialTheme.colorScheme.primary,
             ) {
                 Icon(
                     painterResource(R.drawable.ic_add_fill),
                     contentDescription = "Add a new expense",
-                    tint = MaterialTheme.colorScheme.onPrimary
                 )
             }
         }
@@ -123,7 +124,7 @@ fun Expense(
 @Preview
 @Composable
 private fun ExpensePreview() {
-    CashFlowTheme{
+    CashFlowTheme {
         Expense(navController = rememberNavController())
     }
 }

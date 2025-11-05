@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/26. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 11/5. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -48,12 +48,10 @@ fun Income(
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { navController.navigate(Add) },
-                containerColor = MaterialTheme.colorScheme.primary,
             ) {
                 Icon(
                     painterResource(R.drawable.ic_add_fill),
                     contentDescription = "Add a new expense",
-                    tint = MaterialTheme.colorScheme.onPrimary
                 )
             }
         }

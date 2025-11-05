@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 11/4. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 11/5. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -20,7 +20,13 @@ data class CategoriesState(
     val newCategoryColor: Color = Primary,
     val newCategoryName: String = "",
     val colorPickerShowing: Boolean = false,
-    val categories: List<Category> = emptyList()
+    val categories: List<Category> = listOf(
+        Category(name = "Bills", color = Color.Red),
+        Category(name = "Subscriptions", color = Color.Blue),
+        Category(name = "Food", color = Color.Yellow),
+        Category(name = "Take out", color = Color.Cyan),
+        Category(name = "Hobbies", color = Color.Gray),
+    )
 )
 
 
@@ -58,7 +64,27 @@ class CategoriesViewModel : ViewModel() {
     }
 
     fun createNewCategory() {
-        //TODO: Save new category to database
+        val newCategoriesList = mutableListOf(
+            Category(
+                name = _uiState.value.newCategoryName,
+                color = _uiState.value.newCategoryColor
+            )
+        )
+
+
+        newCategoriesList.addAll(
+            _uiState.value.categories
+        )
+
+        _uiState.update {
+            it.copy(
+                categories = newCategoriesList,
+                newCategoryName = "",
+                newCategoryColor = Primary,
+                colorPickerShowing = false
+            )
+        }
     }
+
 
 }

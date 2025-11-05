@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025. Created by Alexsander at 10/24. All rights reserved.
+ * Copyright (c) 2025. Created by Alexsander at 11/5. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
@@ -43,8 +43,7 @@ fun TableRow(
 
     Row(
         modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 12.dp, horizontal = 8.dp), // menos padding
+            .fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -53,7 +52,7 @@ fun TableRow(
                 text = label,
                 style = MaterialTheme.typography.bodyMedium,
                 color = textColor.copy(alpha = 0.9f), // leve transparência
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
             )
         }
         Spacer(modifier = Modifier.weight(1f))
@@ -64,7 +63,7 @@ fun TableRow(
                 painter = painterResource(id = R.drawable.ic_chevron_forward),
                 contentDescription = "Right arrow",
                 tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
             )
         }
         detailContent?.invoke(this)
