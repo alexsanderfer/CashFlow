@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -30,6 +31,7 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import io.alexsander.cashflow.R
 import io.alexsander.cashflow.components.ModernLargeTopAppBar
+import io.alexsander.cashflow.models.TransactionType
 import io.alexsander.cashflow.navigation.Add
 import io.alexsander.cashflow.ui.theme.CashFlowTheme
 
@@ -46,8 +48,8 @@ fun Income(
             )
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = { navController.navigate(Add) },
+            FloatingActionButton(
+                onClick = { navController.navigate( Add(transactionType = TransactionType.INCOME.name)) },
             ) {
                 Icon(
                     painterResource(R.drawable.ic_add_fill),

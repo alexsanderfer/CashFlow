@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -37,11 +38,21 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import io.alexsander.cashflow.components.ModernBackButton
 import io.alexsander.cashflow.components.ModernLargeTopAppBar
+import io.alexsander.cashflow.models.TransactionType
 import io.alexsander.cashflow.navigation.*
 import io.alexsander.cashflow.navigation.item.BottomNavItem
 import io.alexsander.cashflow.navigation.item.NavigationBarItem
 import io.alexsander.cashflow.pages.*
 import io.alexsander.cashflow.ui.theme.CashFlowTheme
+
+private fun NavDestination?.shouldShowBottomBar(): Boolean {
+    return when {
+        this?.hasRoute<CategoriesRoute>() == true -> false
+        this?.hasRoute<Add>() == true -> false
+        else -> true
+    }
+}
+
 
 class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalMaterial3Api::class)
@@ -57,13 +68,7 @@ class MainActivity : ComponentActivity() {
                 var selectedItem by remember { mutableIntStateOf(0) }
 
                 var showBottomBar by rememberSaveable { mutableStateOf(true) }
-
-                showBottomBar = when (navBackStackEntry?.destination?.route) {
-                    CategoriesRoute::class.qualifiedName -> false
-                    Add::class.qualifiedName -> false
-                    else -> true
-                }
-
+                showBottomBar = currentDestination.shouldShowBottomBar()
 
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
@@ -116,7 +121,7 @@ class MainActivity : ComponentActivity() {
                 ) { innerPadding ->
                     NavHost(
                         navController = navController,
-                        startDestination = ExpensesRoute,
+                        startDestination = CategoriesRoute,
                         modifier = Modifier.padding(innerPadding),
                     ) {
                         composable<ExpensesRoute> {
@@ -127,9 +132,20 @@ class MainActivity : ComponentActivity() {
                             Income(navController = navController)
                         }
 
-                        composable<Add> {
-                            Add(navController = navController)
+                        composable<Add> { backStackEntry ->
+                            val args = backStackEntry.toRoute<Add>()
+                            val transactionType = try {
+                                TransactionType.valueOf(args.transactionType)
+                            } catch (e: Exception) {
+                                TransactionType.EXPENSE
+                            }
+
+                            Add(
+                                navController = navController,
+                                initialTransactionType = transactionType,
+                            )
                         }
+
 
                         composable<ReportsRoute> {
                             Reports(navController = navController)

@@ -9,10 +9,10 @@ package io.alexsander.cashflow.pages
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
+import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,6 +27,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
@@ -39,10 +40,11 @@ import io.alexsander.cashflow.components.RecurrenceDropdownMenu
 import io.alexsander.cashflow.components.TableRow
 import io.alexsander.cashflow.components.UnstyledTextField
 import io.alexsander.cashflow.models.Recurrence.*
-import io.alexsander.cashflow.navigation.Add
+import io.alexsander.cashflow.models.TransactionType
 import io.alexsander.cashflow.ui.theme.Shapes
 import io.alexsander.cashflow.utils.convertMillisToLocalizedDate
 import io.alexsander.cashflow.viewmodels.AddViewModel
+import java.time.ZoneId
 import java.util.*
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -51,20 +53,13 @@ fun Add(
     modifier: Modifier = Modifier,
     navController: NavController,
     onClick: () -> Unit = {},
+    initialTransactionType: TransactionType = TransactionType.EXPENSE,
     addViewModel: AddViewModel = viewModel()
 ) {
     val context = LocalContext.current
-
     val state by addViewModel.uiState.collectAsState()
-    var note by remember { mutableStateOf("") }
 
-    val recurrences = listOf(
-        NONE,
-        DAILY,
-        WEEKLY,
-        MONTHLY,
-        YEARLY
-    )
+    val recurrences = listOf(NONE, DAILY, WEEKLY, MONTHLY, YEARLY)
     var recurrenceMenuOpened by remember { mutableStateOf(false) }
 
     var categoryMenuOpened by remember { mutableStateOf(false) }
@@ -76,16 +71,18 @@ fun Add(
         "Other" to Color(0xFF95E1D3),
         "None" to null
     )
-    var selectedCategory by remember { mutableStateOf("None") }
 
     var showDatePicker by remember { mutableStateOf(false) }
 
-    // Data atual como padrão
+    // Converter LocalDate para millis para o DatePicker
+    val selectedDateMillis = state.date.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
     val calendar = Calendar.getInstance()
     val currentDate = calendar.timeInMillis
-
-    // Estado para armazenar a data selecionada, iniciando com a data atual
     var selectedDate by remember { mutableLongStateOf(currentDate) }
+
+    LaunchedEffect(Unit) {
+        addViewModel.setTransactionType(initialTransactionType)
+    }
 
     Scaffold(
         topBar = {
@@ -104,6 +101,54 @@ fun Add(
             modifier = modifier.padding(innerPadding),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // TabRow para alternar entre Expenses e Incomes
+            TabRow(
+                selectedTabIndex = state.transactionType.ordinal,
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .clip(Shapes.large),
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                indicator = { tabPositions ->
+                    // Indicador customizado que preenche todo o tab
+                    Box(
+                        modifier = Modifier
+                            .tabIndicatorOffset(tabPositions[state.transactionType.ordinal])
+                            .fillMaxHeight()
+                            .padding(4.dp)
+                            .clip(Shapes.medium)
+                            .background(MaterialTheme.colorScheme.primary)
+                    )
+                },
+                divider = {}
+            ) {
+                TransactionType.entries.forEach { type ->
+                    Tab(
+                        selected = state.transactionType == type,
+                        onClick = { addViewModel.setTransactionType(type) },
+                        text = {
+                            Text(
+                                text = when (type) {
+                                    TransactionType.EXPENSE -> "Expenses"
+                                    TransactionType.INCOME -> "Incomes"
+                                },
+                                style = MaterialTheme.typography.labelLarge,
+                                color = if (state.transactionType == type)
+                                    MaterialTheme.colorScheme.onPrimary
+                                else
+                                    MaterialTheme.colorScheme.onSurface
+                            )
+                        },
+                        modifier = Modifier.zIndex(2f)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
             Column(
                 modifier = Modifier
                     .padding(16.dp)
@@ -114,6 +159,7 @@ fun Add(
                     )
                     .fillMaxWidth()
             ) {
+
                 TableRow(
                     label = "Amount",
                     detailContent = {
@@ -132,7 +178,6 @@ fun Add(
                                 imeAction = ImeAction.Done
                             )
                         )
-
                     }
                 )
 
@@ -173,22 +218,18 @@ fun Add(
                             }
                         }
 
-                        // Dropdown recurrency
                         RecurrenceDropdownMenu(
                             expanded = recurrenceMenuOpened,
                             onDismissRequest = { recurrenceMenuOpened = false },
                             items = recurrences.map { it.name },
                             selectedItem = state.recurrence.name,
                             onItemSelected = { selectedName ->
-                                val selectedRecurrence =
-                                    recurrences.find { it.name == selectedName }
-                                selectedRecurrence?.let {
+                                recurrences.find { it.name == selectedName }?.let {
                                     addViewModel.setRecurrence(it)
                                 }
                                 recurrenceMenuOpened = false
                             }
                         )
-
                     }
                 )
 
@@ -249,13 +290,12 @@ fun Add(
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
 
-                // Note field
                 TableRow(
                     label = "Note",
                     detailContent = {
                         UnstyledTextField(
-                            value = note,
-                            onValueChange = { note = it },
+                            value = state.note,
+                            onValueChange = addViewModel::setNote,
                             placeholder = { Text("Leave some notes") },
                             arrangement = Arrangement.End,
                             modifier = Modifier.fillMaxWidth(),
@@ -272,76 +312,96 @@ fun Add(
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
 
-                // Category field
-                TableRow(label = "Category", detailContent = {
-                    Box(
-                        modifier = Modifier.fillMaxWidth(),
-                        contentAlignment = Alignment.CenterEnd
-                    ) {
-                        TextButton(
-                            onClick = { categoryMenuOpened = !categoryMenuOpened },
-                            shape = Shapes.large,
-                            colors = ButtonDefaults.textButtonColors(
-                                contentColor = MaterialTheme.colorScheme.onSurface
-                            )
+                TableRow(
+                    label = "Category",
+                    detailContent = {
+                        Box(
+                            modifier = Modifier.fillMaxWidth(),
+                            contentAlignment = Alignment.CenterEnd
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically
+                            TextButton(
+                                onClick = { categoryMenuOpened = !categoryMenuOpened },
+                                shape = Shapes.large,
+                                colors = ButtonDefaults.textButtonColors(
+                                    contentColor = MaterialTheme.colorScheme.onSurface
+                                )
                             ) {
-                                categoryColors[selectedCategory]?.let {
-                                    Surface(
-                                        modifier = Modifier.size(10.dp),
-                                        shape = CircleShape,
-                                        color = it
-                                    ) {}
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    categoryColors[state.category]?.let {
+                                        Surface(
+                                            modifier = Modifier
+                                                .size(10.dp)
+                                                .padding(end = 4.dp),
+                                            shape = CircleShape,
+                                            color = it
+                                        ) {}
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                    }
+                                    Text(
+                                        text = state.category ?: "Select a category",
+                                        style = MaterialTheme.typography.bodyLarge
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_chevron_up_and_down),
+                                        contentDescription = "Select category",
+                                        modifier = Modifier.size(16.dp)
+                                    )
                                 }
-                                Text(
-                                    text = state.category ?: "Select a category",
-                                    style = MaterialTheme.typography.bodyLarge
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_chevron_up_and_down),
-                                    contentDescription = "Select recurrence",
-                                    modifier = Modifier.size(16.dp)
-                                )
                             }
                         }
-                    }
 
-                    // Dropdown category
-                    CategoryDropdownMenu(
-                        expanded = categoryMenuOpened,
-                        onDismissRequest = { categoryMenuOpened = false },
-                        items = categories,
-                        itemColors = categories.map { categoryColors[it] ?: Color.Gray },
-                        selectedItem = state.category ?: "Select a category",
-                        onItemSelected = { selectedCategory ->
-                            val selectedCategory = categories.find { it == selectedCategory }
-                            selectedCategory?.let {
-                                addViewModel.setCategory(it)
-                            }
-                            categoryMenuOpened = false
-                        },
-                    )
-                })
+                        CategoryDropdownMenu(
+                            expanded = categoryMenuOpened,
+                            onDismissRequest = { categoryMenuOpened = false },
+                            items = categories,
+                            itemColors = categories.map { categoryColors[it] ?: Color.Gray },
+                            selectedItem = state.category ?: "Select a category",
+                            onItemSelected = { selectedCategory ->
+                                addViewModel.setCategory(selectedCategory)
+                                categoryMenuOpened = false
+                            },
+                        )
+                    }
+                )
             }
 
-            // Submit button
+            // Submit button com texto dinâmico
             Button(
                 modifier = Modifier
                     .padding(16.dp)
                     .fillMaxWidth(),
                 shape = Shapes.large,
-                onClick = addViewModel::submitExpense,
-                enabled = !(state.amount.isEmpty() || state.amount == "0.00" || state.amount == "0" || state.category == null)
+                onClick = {
+                    // Por enquanto usa o submitExpense(), mas você pode expandir depois
+                    addViewModel.submitExpense()
+                    Toast.makeText(
+                        context,
+                        "${if (state.transactionType == TransactionType.EXPENSE) "Expense" else "Income"} submitted",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                },
+                enabled = state.amount.isNotEmpty() &&
+                        state.amount != "0.00" &&
+                        state.amount != "0" &&
+                        state.category != null
             ) {
                 Text(
-                    text = "Submit expense",
+                    text = when (state.transactionType) {
+                        TransactionType.EXPENSE -> "Submit expense"
+                        TransactionType.INCOME -> "Submit income"
+                    },
                     style = MaterialTheme.typography.labelLarge
                 )
-
             }
         }
     }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun AddPreview() {
+    Add(navController = rememberNavController())
 }

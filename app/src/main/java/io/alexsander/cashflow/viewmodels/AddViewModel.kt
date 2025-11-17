@@ -9,6 +9,7 @@ package io.alexsander.cashflow.viewmodels
 import androidx.compose.runtime.State
 import androidx.lifecycle.ViewModel
 import io.alexsander.cashflow.models.Recurrence
+import io.alexsander.cashflow.models.TransactionType
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,6 +23,7 @@ data class AddScreenState(
     val note: String = "",
     val category: String? = null, // TODO: Is to be the category Modal.
     //val categories: RealmResults<Category>? = null
+    val transactionType: TransactionType = TransactionType.EXPENSE,
 )
 
 class AddViewModel : ViewModel() {
@@ -68,6 +70,10 @@ class AddViewModel : ViewModel() {
         _uiState.update { currentState ->
             currentState.copy(category = category)
         }
+    }
+
+    fun setTransactionType(type: TransactionType) {
+        _uiState.update { it.copy(transactionType = type) }
     }
 
     fun submitExpense() {
