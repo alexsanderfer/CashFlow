@@ -200,7 +200,7 @@ fun Categories(
                                                 modifier = Modifier
                                                     .fillMaxSize()
                                                     .background(Color.Red)
-                                                    .padding(horizontal = 20.dp),
+                                                    .padding(horizontal = 32.dp),
                                                 verticalAlignment = Alignment.CenterVertically,
                                                 horizontalArrangement = Arrangement.End
                                             ) {
@@ -256,9 +256,6 @@ fun Categories(
                             }
                         }
 
-
-
-
                         categoryPendingDeletion?.let { candidate ->
                             val warningText = "This action cannot be undone"
                             val categoryName = candidate.name
@@ -273,7 +270,8 @@ fun Categories(
                                             // 👉 estilo só para o nome da categoria
                                             withStyle(
                                                 SpanStyle(
-                                                    fontWeight = FontWeight.Bold
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = candidate.color
                                                 )
                                             ) {
                                                 append(categoryName)
