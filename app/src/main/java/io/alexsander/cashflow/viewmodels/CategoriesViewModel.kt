@@ -86,5 +86,12 @@ class CategoriesViewModel : ViewModel() {
         }
     }
 
+    fun deleteCategory(category: Category) {
+        val newCategoriesList = _uiState.value.categories.toMutableList()
+        newCategoriesList.removeIf { it.id == category.id }
+        _uiState.update {
+            it.copy(categories = newCategoriesList)
+        }
+    }
 
 }

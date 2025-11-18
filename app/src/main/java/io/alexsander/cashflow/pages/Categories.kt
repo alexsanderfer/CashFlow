@@ -37,6 +37,7 @@ import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Send
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.rounded.KeyboardArrowLeft
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BasicAlertDialog
@@ -52,10 +53,12 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -70,8 +73,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -84,10 +91,13 @@ import com.godaddy.android.colorpicker.HsvColor
 import com.godaddy.android.colorpicker.harmony.ColorHarmonyMode
 import com.godaddy.android.colorpicker.harmony.HarmonyColorPicker
 import io.alexsander.cashflow.R
+import io.alexsander.cashflow.components.CustomDialog
+import io.alexsander.cashflow.components.DeleteCategoryDialog
 import io.alexsander.cashflow.components.ModernBackButton
 import io.alexsander.cashflow.components.ModernLargeTopAppBar
 import io.alexsander.cashflow.components.TableRow
 import io.alexsander.cashflow.components.UnstyledTextField
+import io.alexsander.cashflow.models.Category
 import io.alexsander.cashflow.navigation.CategoriesRoute
 import io.alexsander.cashflow.ui.theme.BackgroundElevated
 import io.alexsander.cashflow.ui.theme.Shapes
@@ -103,6 +113,9 @@ fun Categories(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val scrollState = rememberScrollState()
+
+    var showDeleteDialog by remember { mutableStateOf(false) }
+    var categoryPendingDeletion by remember { mutableStateOf<Category?>(null) }
 
     Scaffold(
         topBar = {
@@ -168,47 +181,131 @@ fun Categories(
                                 items = uiState.categories
                             ) { index, category ->
 
+                                key(category.id) {
 
-
-                                TableRow() {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        modifier = Modifier
-                                            .padding(horizontal = 16.dp)
-                                            .fillMaxWidth()
-                                    ) {
-                                        Surface(
-                                            color = category.color,
-                                            shape = CircleShape,
-                                            modifier = Modifier.size(16.dp),
-                                            border = BorderStroke(
-                                                width = 1.dp,
-                                                color = MaterialTheme.colorScheme.outline
-                                            )
-                                        ) { }
-
-                                        Spacer(modifier = Modifier.width(16.dp))
-
-                                        Text(
-                                            text = category.name,
-                                            modifier = Modifier.padding(
-                                                horizontal = 16.dp,
-                                                vertical = 10.dp
-                                            )
-                                        )
-
-                                    }
-                                }
-
-                                if (index < uiState.categories.lastIndex) {
-                                    HorizontalDivider(
-                                        color = MaterialTheme.colorScheme.outline,
-                                        thickness = 0.dp,
-                                        modifier = modifier.padding(horizontal = 16.dp)
+                                    val dismissState = rememberSwipeToDismissBoxState(
+                                        confirmValueChange = { value ->
+                                            if (value == SwipeToDismissBoxValue.EndToStart) {
+                                                categoryPendingDeletion = category
+                                                false // impede remoção automática
+                                            } else false
+                                        }
                                     )
+
+                                    SwipeToDismissBox(
+                                        state = dismissState,
+                                        enableDismissFromStartToEnd = false,
+                                        backgroundContent = {
+                                            Row(
+                                                modifier = Modifier
+                                                    .fillMaxSize()
+                                                    .background(Color.Red)
+                                                    .padding(horizontal = 20.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.End
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Default.Close,
+                                                    contentDescription = "Delete",
+                                                    tint = Color.White
+                                                )
+                                            }
+                                        }
+                                    ) {
+                                        TableRow(
+                                            modifier = Modifier
+                                                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                                        ) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                modifier = Modifier
+                                                    .padding(horizontal = 16.dp)
+                                                    .fillMaxWidth()
+                                            ) {
+                                                Surface(
+                                                    color = category.color,
+                                                    shape = CircleShape,
+                                                    modifier = Modifier.size(16.dp),
+                                                    border = BorderStroke(
+                                                        width = 1.dp,
+                                                        color = MaterialTheme.colorScheme.outline
+                                                    )
+                                                ) {}
+
+                                                Spacer(modifier = Modifier.width(16.dp))
+
+                                                Text(
+                                                    text = category.name,
+                                                    modifier = Modifier.padding(
+                                                        horizontal = 16.dp,
+                                                        vertical = 10.dp
+                                                    )
+                                                )
+                                            }
+                                        }
+                                    }
+
+                                    if (index < uiState.categories.lastIndex) {
+                                        HorizontalDivider(
+                                            color = MaterialTheme.colorScheme.outline,
+                                            thickness = 0.dp,
+                                            modifier = Modifier.padding(horizontal = 16.dp)
+                                        )
+                                    }
                                 }
                             }
                         }
+
+
+
+
+                        categoryPendingDeletion?.let { candidate ->
+                            val warningText = "This action cannot be undone"
+                            val categoryName = candidate.name
+                            CustomDialog(
+                                title = "Delete ${candidate.name}?",
+                                description = {
+                                    Text(
+                                        text = buildAnnotatedString {
+
+                                            append("Are you sure you want to delete ")
+
+                                            // 👉 estilo só para o nome da categoria
+                                            withStyle(
+                                                SpanStyle(
+                                                    fontWeight = FontWeight.Bold
+                                                )
+                                            ) {
+                                                append(categoryName)
+                                            }
+
+                                            append("? ")
+
+                                            // 👉 estilo do aviso
+                                            withStyle(
+                                                SpanStyle(
+                                                    color = Color.Red,
+                                                    fontWeight = FontWeight.Bold
+                                                )
+                                            ) {
+                                                append(warningText)
+                                            }
+                                        },
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                },
+                                icon = Icons.Outlined.Delete,
+                                iconTint = MaterialTheme.colorScheme.error,
+                                confirmText = "Delete",
+                                cancelText = "Cancel",
+                                onConfirm = {
+                                    viewModel.deleteCategory(candidate)
+                                    categoryPendingDeletion = null
+                                },
+                                onDismiss = { categoryPendingDeletion = null }
+                            )
+                        }
+
                     }
                 }
 
