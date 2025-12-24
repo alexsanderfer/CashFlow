@@ -9,6 +9,9 @@ package io.alexsander.cashflow.navigation
 import kotlinx.serialization.Serializable
 
 @Serializable
+object MainApp
+
+@Serializable
 object ExpensesRoute
 
 @Serializable
@@ -27,3 +30,6 @@ object SettingsRoute
 
 @Serializable
 object CategoriesRoute
+
+@Serializable
+object ProfileRoute

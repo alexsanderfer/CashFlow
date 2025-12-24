@@ -47,16 +47,6 @@ fun Income(
                 title = stringResource(R.string.incomes),
             )
         },
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = { navController.navigate( Add(transactionType = TransactionType.INCOME.name)) },
-            ) {
-                Icon(
-                    painterResource(R.drawable.ic_add_fill),
-                    contentDescription = "Add a new expense",
-                )
-            }
-        }
     ) { innerPadding ->
         Column(
             modifier = Modifier

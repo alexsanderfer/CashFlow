@@ -39,6 +39,7 @@ import io.alexsander.cashflow.components.ModernLargeTopAppBar
 import io.alexsander.cashflow.components.RecurrenceDropdownMenu
 import io.alexsander.cashflow.components.TableRow
 import io.alexsander.cashflow.components.UnstyledTextField
+import io.alexsander.cashflow.models.Category
 import io.alexsander.cashflow.models.Recurrence.*
 import io.alexsander.cashflow.models.TransactionType
 import io.alexsander.cashflow.ui.theme.Shapes
@@ -63,7 +64,9 @@ fun Add(
     var recurrenceMenuOpened by remember { mutableStateOf(false) }
 
     var categoryMenuOpened by remember { mutableStateOf(false) }
-    val categories = listOf("None", "Food", "Transport", "Entertainment", "Other")
+
+    val categories = listOf<Category>()
+
     val categoryColors = mapOf(
         "Food" to Color(0xFFFF6B6B),
         "Transport" to Color(0xFF4ECDC4),

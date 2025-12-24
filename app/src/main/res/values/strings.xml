@@ -13,4 +13,9 @@
     <string name="incomes">Incomes</string>
     <string name="categories">Categories</string>
     <string name="back">Back</string>
+    <string name="profile">Profile</string>
+    <string name="profile_picture">Profile picture</string>
+    <string name="edit_profile">Edit profile</string>
+    <string name="dark_mode">Dark mode</string>
+    <string name="logout">Logout</string>
 </resources>

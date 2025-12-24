@@ -27,14 +27,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
-import kotlin.math.roundToInt
+import io.alexsander.cashflow.R
 
 @Composable
 fun GlassmorphismDropdownMenu(
@@ -45,7 +46,7 @@ fun GlassmorphismDropdownMenu(
     itemColors: List<Color>? = null,
     selectedItem: String,
     onItemSelected: (String) -> Unit,
-    offset: DpOffset = DpOffset(0.dp, 4.dp)
+    offset: DpOffset = DpOffset(0.dp, 4.dp),
 ) {
     Box(modifier = modifier) {
         if (expanded) {

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,13 +25,13 @@ import androidx.compose.ui.unit.dp
 import io.alexsander.cashflow.R
 import io.alexsander.cashflow.ui.theme.Destructive
 
-
 @Composable
 fun TableRow(
     modifier: Modifier = Modifier,
     label: String? = null,
     hasArrow: Boolean = false,
     isDestructive: Boolean = false,
+    onClick: (() -> Unit)? = null,
     detailContent: (@Composable RowScope.() -> Unit)? = null,
     content: (@Composable RowScope.() -> Unit)? = null
 ) {
@@ -41,33 +42,40 @@ fun TableRow(
         MaterialTheme.colorScheme.onSurface
     }
 
-    Row(
-        modifier = modifier
-            .fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (label != null) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyMedium,
-                color = textColor.copy(alpha = 0.9f), // leve transparência
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
-            )
-        }
-        Spacer(modifier = Modifier.weight(1f))
+    val baseModifier = modifier.fillMaxWidth()
+    val finalModifier = if (onClick != null) {
+        baseModifier.clickable(onClick = onClick)
+    } else {
+        baseModifier
+    }
 
-        content?.invoke(this)
-        if (hasArrow) {
-            Icon(
-                painter = painterResource(id = R.drawable.ic_chevron_forward),
-                contentDescription = "Right arrow",
-                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
-            )
+    Card(modifier = finalModifier) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (label != null) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = textColor.copy(alpha = 0.9f), // leve transparência
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
+                )
+            }
+            Spacer(modifier = Modifier.weight(1f))
+
+            content?.invoke(this)
+            if (hasArrow) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_chevron_forward),
+                    contentDescription = "Right arrow",
+                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
+                )
+            }
+            detailContent?.invoke(this)
         }
-        detailContent?.invoke(this)
     }
 }
-
-

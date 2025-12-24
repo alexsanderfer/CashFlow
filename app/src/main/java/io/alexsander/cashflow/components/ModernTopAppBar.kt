@@ -25,11 +25,13 @@ import androidx.compose.ui.unit.sp
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ModernLargeTopAppBar(
-    title: String,
+    modifier: Modifier = Modifier,
+    title: String? = null,
     navigationIcon: @Composable (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
     scrollBehavior: TopAppBarScrollBehavior? = null,
-    accentColor: Color? = null
+    accentColor: Color? = null,
+    windowInsets: WindowInsets = WindowInsets.statusBars
 ) {
     val containerColor by animateColorAsState(
         targetValue = accentColor ?: MaterialTheme.colorScheme.surface,
@@ -41,9 +43,11 @@ fun ModernLargeTopAppBar(
     )
 
     Surface(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .windowInsetsPadding(windowInsets), // ← Aplica o padding do status bar aqui
         color = containerColor,
-        tonalElevation = if ((scrollBehavior?.state?.collapsedFraction ?: 0f) > 0f) 3.dp else 0.dp
+        tonalElevation = ((scrollBehavior?.state?.collapsedFraction ?: 0f) * 4).dp
     ) {
         Column {
             // Small Top Bar (sempre visível)
@@ -62,7 +66,7 @@ fun ModernLargeTopAppBar(
                     // Navigation Icon
                     navigationIcon?.let {
                         Box(
-                            modifier = Modifier.padding(end = 16.dp)
+                            modifier = Modifier.padding(end = 8.dp)
                         ) {
                             it()
                         }
@@ -73,7 +77,8 @@ fun ModernLargeTopAppBar(
                     // Actions
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(end = 8.dp)
                     ) {
                         actions()
                     }
@@ -86,15 +91,17 @@ fun ModernLargeTopAppBar(
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp, vertical = 16.dp)
             ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.displaySmall.copy(
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 32.sp,
-                        letterSpacing = (-0.5).sp
-                    ),
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+                if (title != null) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.displaySmall.copy(
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 32.sp,
+                            letterSpacing = (-0.5).sp
+                        ),
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
             }
 
             // Divider sutil
@@ -120,7 +127,6 @@ fun ModernBackButton(
         contentPadding = PaddingValues(vertical = 8.dp),
         modifier = Modifier
             .clip(MaterialTheme.shapes.small)
-            .padding(top = 16.dp)
     ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(2.dp),
@@ -143,6 +149,8 @@ fun ModernBackButton(
                     )
                 )
             }
+
+            Spacer(modifier = Modifier.width(8.dp))
         }
     }
 }

@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -34,6 +35,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.core.R
 import com.br.customdialog.OrderItem
 
 @Composable
@@ -95,11 +97,11 @@ fun CustomDialog(
                     }
 
                     Icon(
+                        imageVector = Icons.Outlined.Clear,
                         modifier = Modifier
                             .size(28.dp)
                             .padding(4.dp)
                             .clickable { onDismiss() },
-                        imageVector = Icons.Outlined.Clear,
                         contentDescription = "Close",
                         tint = MaterialTheme.colorScheme.primary,
                     )

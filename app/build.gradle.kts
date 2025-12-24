@@ -10,14 +10,11 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     id("kotlin-parcelize")
     alias(libs.plugins.kotlin.serialization)
-
 }
 
 android {
     namespace = "io.alexsander.cashflow"
-    compileSdk {
-        version = release(36)
-    }
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "io.alexsander.cashflow"
@@ -38,15 +35,21 @@ android {
             )
         }
     }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
-    kotlinOptions {
-        jvmTarget = "11"
+
+    kotlin {
+        compilerOptions {
+            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
+        }
     }
+
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -60,6 +63,18 @@ dependencies {
     // Compose Color Picker
     implementation(libs.compose.color.picker)
 
+    // adds all APIs (recommended for bootstrapping new projects)
+    implementation("com.composables:composeunstyled:1.49.3")
+
+    // adds theming APIs
+    implementation("com.composables:composeunstyled-theming:1.49.3")
+
+    // adds component primitives for building components
+    implementation("com.composables:composeunstyled-primitives:1.49.3")
+
+    // adds themes for native look and feel
+    implementation("com.composables:composeunstyled-platformtheme:1.49.3")
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
@@ -68,6 +83,8 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.material.icons.extended)
+    implementation(libs.androidx.compose.material.icons.core)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -75,5 +92,4 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
-
 }

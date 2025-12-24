@@ -9,6 +9,7 @@ package io.alexsander.cashflow.components
 import GlassmorphismDropdownMenu
 import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 
@@ -20,7 +21,7 @@ fun CategoryDropdownMenu(
     itemColors: List<Color>,
     selectedItem: String,
     onItemSelected: (String) -> Unit,
-    offset: DpOffset = DpOffset(0.dp, 4.dp)
+    offset: DpOffset = DpOffset(0.dp, 4.dp),
 ) {
     GlassmorphismDropdownMenu(
         expanded = expanded,
@@ -29,6 +30,6 @@ fun CategoryDropdownMenu(
         itemColors = itemColors,
         selectedItem = selectedItem,
         onItemSelected = onItemSelected,
-        offset = offset
+        offset = offset,
     )
 }
