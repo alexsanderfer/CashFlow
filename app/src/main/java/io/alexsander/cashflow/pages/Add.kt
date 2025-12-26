@@ -45,7 +45,7 @@ import io.alexsander.cashflow.models.TransactionType
 import io.alexsander.cashflow.ui.theme.Shapes
 import io.alexsander.cashflow.utils.convertMillisToLocalizedDate
 import io.alexsander.cashflow.viewmodels.AddViewModel
-import java.time.ZoneId
+import io.alexsander.cashflow.viewmodels.CategoriesViewModel
 import java.util.*
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -53,9 +53,9 @@ import java.util.*
 fun Add(
     modifier: Modifier = Modifier,
     navController: NavController,
-    onClick: () -> Unit = {},
     initialTransactionType: TransactionType = TransactionType.EXPENSE,
-    addViewModel: AddViewModel = viewModel()
+    addViewModel: AddViewModel = viewModel(),
+    categoriesViewModel: CategoriesViewModel = viewModel()
 ) {
     val context = LocalContext.current
     val state by addViewModel.uiState.collectAsState()
@@ -65,20 +65,14 @@ fun Add(
 
     var categoryMenuOpened by remember { mutableStateOf(false) }
 
-    val categories = listOf<Category>()
-
-    val categoryColors = mapOf(
-        "Food" to Color(0xFFFF6B6B),
-        "Transport" to Color(0xFF4ECDC4),
-        "Entertainment" to Color(0xFFFFD166),
-        "Other" to Color(0xFF95E1D3),
-        "None" to null
-    )
+    // Get categories from CategoriesViewModel (starts with defaults in that ViewModel)
+    val categoriesState by categoriesViewModel.uiState.collectAsState()
+    val categories = categoriesState.categories
+    val categoryColors: Map<String, Color> = categories.associate { it.name to it.color }
 
     var showDatePicker by remember { mutableStateOf(false) }
 
-    // Converter LocalDate para millis para o DatePicker
-    val selectedDateMillis = state.date.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+    // Converter LocalDate para millis para o DatePicker (usamos selectedDate abaixo)
     val calendar = Calendar.getInstance()
     val currentDate = calendar.timeInMillis
     var selectedDate by remember { mutableLongStateOf(currentDate) }
@@ -332,16 +326,21 @@ fun Add(
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    categoryColors[state.category]?.let {
+                                    // mostra a bolinha de cor apenas se houver categoria selecionada
+                                    state.category?.let { selectedName ->
+                                        val selectedColor = categories.find { it.name == selectedName }?.color
+                                            ?: categoryColors[selectedName] ?: Color.Gray
+
                                         Surface(
                                             modifier = Modifier
                                                 .size(10.dp)
                                                 .padding(end = 4.dp),
                                             shape = CircleShape,
-                                            color = it
+                                            color = selectedColor
                                         ) {}
                                         Spacer(modifier = Modifier.width(4.dp))
                                     }
+                                    Spacer(modifier = Modifier.width(4.dp))
                                     Text(
                                         text = state.category ?: "Select a category",
                                         style = MaterialTheme.typography.bodyLarge
@@ -360,9 +359,10 @@ fun Add(
                             expanded = categoryMenuOpened,
                             onDismissRequest = { categoryMenuOpened = false },
                             items = categories,
-                            itemColors = categories.map { categoryColors[it] ?: Color.Gray },
+                            // use Category.color directly when available (list may be empty)
+                            itemColors = categories.map { it.color },
                             selectedItem = state.category ?: "Select a category",
-                            onItemSelected = { selectedCategory ->
+                            onItemSelected = { selectedCategory: Category ->
                                 addViewModel.setCategory(selectedCategory)
                                 categoryMenuOpened = false
                             },

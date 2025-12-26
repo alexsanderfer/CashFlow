@@ -6,8 +6,8 @@
 
 package io.alexsander.cashflow.viewmodels
 
-import androidx.compose.runtime.State
 import androidx.lifecycle.ViewModel
+import io.alexsander.cashflow.models.Category
 import io.alexsander.cashflow.models.Recurrence
 import io.alexsander.cashflow.models.TransactionType
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -66,9 +66,17 @@ class AddViewModel : ViewModel() {
         }
     }
 
-    fun setCategory(category: String) { // TODO: Replace String with Category Model
+    // Accept Category object
+    fun setCategory(category: Category) { // TODO: Replace String with Category Model
         _uiState.update { currentState ->
-            currentState.copy(category = category)
+            currentState.copy(category = category.name)
+        }
+    }
+
+    // Backwards-compatible overload: accept category name directly
+    fun setCategory(categoryName: String) {
+        _uiState.update { currentState ->
+            currentState.copy(category = categoryName)
         }
     }
 

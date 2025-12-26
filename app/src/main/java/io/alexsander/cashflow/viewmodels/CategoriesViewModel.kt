@@ -20,13 +20,7 @@ data class CategoriesState(
     val newCategoryColor: Color = Primary,
     val newCategoryName: String = "",
     val colorPickerShowing: Boolean = false,
-    val categories: List<Category> = listOf(
-        Category(name = "Bills", color = Color.Red),
-        Category(name = "Subscriptions", color = Color.Blue),
-        Category(name = "Food", color = Color.Yellow),
-        Category(name = "Take out", color = Color.Cyan),
-        Category(name = "Hobbies", color = Color.Gray),
-    )
+    val categories: List<Category> = listOf()
 )
 
 

@@ -21,8 +21,8 @@ fun BottomNavigationBar(
     onPageSelected: (Any) -> Unit,
 ) {
     NavigationBar(
-        containerColor = MaterialTheme.colorScheme.surface,
-        contentColor = MaterialTheme.colorScheme.onSurface,
+        //containerColor = MaterialTheme.colorScheme.surface,
+        //contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         NavigationBarItem(
             selected = selectedPage::class == ExpensesRoute::class,

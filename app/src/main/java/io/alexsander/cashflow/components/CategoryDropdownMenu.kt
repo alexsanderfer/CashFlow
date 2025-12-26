@@ -9,27 +9,40 @@ package io.alexsander.cashflow.components
 import GlassmorphismDropdownMenu
 import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import io.alexsander.cashflow.models.Category
 
 @Composable
 fun CategoryDropdownMenu(
     expanded: Boolean,
     onDismissRequest: () -> Unit,
-    items: List<String>,
-    itemColors: List<Color>,
+    items: List<Category>,
+    itemColors: List<Color>? = null,
     selectedItem: String,
-    onItemSelected: (String) -> Unit,
+    onItemSelected: (Category) -> Unit,
     offset: DpOffset = DpOffset(0.dp, 4.dp),
 ) {
+    // Map Category objects to names and colors expected by GlassmorphismDropdownMenu
+    val itemNames = if (items.isEmpty()) listOf("No categories") else items.map { it.name }
+    val colors = if (items.isEmpty()) listOf(Color.Gray) else (itemColors ?: items.map { it.color })
+
     GlassmorphismDropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
-        items = items,
-        itemColors = itemColors,
+        items = itemNames,
+        itemColors = colors,
         selectedItem = selectedItem,
-        onItemSelected = onItemSelected,
+        onItemSelected = { selectedName ->
+            if (items.isEmpty()) return@GlassmorphismDropdownMenu
+
+            // Convert selected name back to Category and invoke the provided callback
+            items.find { it.name == selectedName }?.let { selectedCategory ->
+                onItemSelected(selectedCategory)
+            }
+        },
         offset = offset,
     )
 }
+
+
