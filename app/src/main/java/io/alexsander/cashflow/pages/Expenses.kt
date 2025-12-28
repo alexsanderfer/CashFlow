@@ -97,7 +97,6 @@ fun Expense(
                         contentDescription = "Filter expenses",
                     )
                 },
-                windowInsets = WindowInsets.statusBars
             )
         },
     ) { innerPadding ->

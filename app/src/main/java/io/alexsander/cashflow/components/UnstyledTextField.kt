@@ -24,8 +24,6 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.alexsander.cashflow.ui.theme.Primary
-import io.alexsander.cashflow.ui.theme.TextPrimary
-
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

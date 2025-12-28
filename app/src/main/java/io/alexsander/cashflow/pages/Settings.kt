@@ -1,189 +1,313 @@
 package io.alexsander.cashflow.pages
 
+import android.content.Context
+import android.content.pm.PackageManager
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.ContactSupport
+import androidx.compose.material.icons.filled.Feedback
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.PrivacyTip
+import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.StarRate
+import androidx.compose.material.icons.filled.WorkspacePremium
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import io.alexsander.cashflow.R
+import io.alexsander.cashflow.components.ModernBackButton
 import io.alexsander.cashflow.components.ModernLargeTopAppBar
-import io.alexsander.cashflow.navigation.CategoriesRoute
-import io.alexsander.cashflow.navigation.ProfileRoute
-import androidx.compose.material3.Text
 
-@ExperimentalMaterial3Api
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun Settings(
-    modifier: Modifier = Modifier,
-    navController: NavController,
-    onClick: () -> Unit = {}
-) {
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-
+fun SettingsScreen(navController: NavController) {
     Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             ModernLargeTopAppBar(
-                title = stringResource(R.string.settings),
-                actions = {
-                    Box(
-                        modifier = Modifier
-                            .clickable(
-                                onClick = {
-                                    navController.navigate(ProfileRoute)
-                                }
-                            )
-                            .size(40.dp)
-                            .clip(CircleShape)
-                            .background(
-                                MaterialTheme.colorScheme.primaryContainer,
-                                shape = CircleShape
-                            ),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Image(
-                            imageVector = Icons.Default.Person,
-                            contentDescription = stringResource(R.string.profile_picture),
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .size(38.dp)
-                        )
-                    }
-                },
-                scrollBehavior = scrollBehavior
+                title = "Configurações",
             )
         }
-    ) { innerPadding ->
+    ) { paddingValues ->
         LazyColumn(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(0.dp)
+                .padding(paddingValues)
         ) {
-            // General Section
             item {
-                Text(
-                    text = "General",
-                    style = MaterialTheme.typography.titleSmall.copy(
-                        fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 0.5.sp
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 12.dp)
+                ProfileCardUI(
+                    onViewProfileClick = { /* navController.navigate(ProfileRoute) */ }
                 )
             }
 
             item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer
-                    ),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-                ) {
-                    Column(modifier = Modifier.padding(vertical = 8.dp)) {
-                        ModernProfileMenuItem(
-                            text = "Categories",
-                            icon = Icons.Default.Build,
-                            onClick = {
-                                navController.navigate(CategoriesRoute)
-                            },
-                            showDivider = false
-                        )
-                    }
-                }
-            }
-
-            item { Spacer(modifier = Modifier.height(24.dp)) }
-
-            // Danger Zone Section
-            item {
-                Text(
-                    text = "Danger Zone",
-                    style = MaterialTheme.typography.titleSmall.copy(
-                        fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 0.5.sp
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 12.dp)
+                AccountOptionsUI(
+                    onAccountItemClick = { /* Navegação */ },
+                    onPremiumClick = { /* Navegação */ }
                 )
             }
 
             item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f)
-                    ),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-                ) {
-                    Column(modifier = Modifier.padding(vertical = 8.dp)) {
-                        ModernProfileMenuItem(
-                            text = "Erase all data",
-                            icon = Icons.Default.Delete,
-                            onClick = { },
-                            iconTint = MaterialTheme.colorScheme.error,
-                            textColor = MaterialTheme.colorScheme.error,
-                            showDivider = false
-                        )
-                    }
-                }
+                GeneralOptionsUI()
             }
 
-            item { Spacer(modifier = Modifier.height(32.dp)) }
+            item {
+                SupportOptionsUI()
+            }
+
+            item {
+                AppVersion()
+            }
+
+            item {
+                Spacer(modifier = Modifier.height(150.dp))
+            }
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Preview
 @Composable
-private fun SettingsPrev() {
-    Settings(
-        modifier = Modifier,
-        navController = NavController(LocalContext.current)
+fun ProfileCardUI(onViewProfileClick: () -> Unit) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+    ) {
+        Row(
+            modifier = Modifier.padding(20.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(text = "Olá, ", fontWeight = FontWeight.Bold)
+                    Text(
+                        text = "Usuário Teste", // Hardcoded
+                        color = MaterialTheme.colorScheme.secondary,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                Text(
+                    text = "usuario@exemplo.com", // Hardcoded
+                    color = Color.Gray,
+                    fontSize = 12.sp
+                )
+
+                Button(
+                    modifier = Modifier.padding(top = 10.dp),
+                    onClick = onViewProfileClick,
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                    contentPadding = PaddingValues(horizontal = 20.dp)
+                ) {
+                    Text("Ver Perfil", color = Color.White)
+                }
+            }
+            // Mantendo a imagem do seu drawable ou use um ícone se preferir
+            Icon(
+                imageVector = Icons.Default.AccountCircle,
+                contentDescription = null,
+                modifier = Modifier.size(80.dp),
+                tint = MaterialTheme.colorScheme.primary
+            )
+        }
+    }
+}
+
+@Composable
+fun AccountOptionsUI(onAccountItemClick: () -> Unit, onPremiumClick: () -> Unit) {
+    Column(modifier = Modifier.padding(horizontal = 14.dp)) {
+        Text(
+            text = "Conta",
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.padding(vertical = 8.dp)
+        )
+        SettingsItem(
+            icon = Icons.Default.AccountCircle,
+            mainText = "Minha Conta",
+            subText = "Dados pessoais e e-mail",
+            onClick = onAccountItemClick
+        )
+        SettingsItem(
+            icon = Icons.Default.PrivacyTip,
+            mainText = "Privacidade",
+            subText = "Permissões e visibilidade",
+            onClick = {}
+        )
+        SettingsItem(
+            icon = Icons.Default.WorkspacePremium,
+            mainText = "Assine o Premium",
+            subText = "Remova anúncios e libere recursos",
+            onClick = onPremiumClick
+        )
+    }
+}
+
+@Composable
+fun GeneralOptionsUI() {
+    Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+        Text(
+            text = "Geral",
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.padding(vertical = 8.dp)
+        )
+        SettingsItem(
+            icon = Icons.Default.Notifications,
+            mainText = "Notificações",
+            subText = "Gerencie seus alertas",
+            onClick = {}
+        )
+        SettingsItem(
+            icon = Icons.Default.MoreHoriz,
+            mainText = "Customização",
+            subText = "Temas e cores",
+            onClick = {}
+        )
+    }
+}
+
+@Composable
+fun SupportOptionsUI() {
+    Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+        Text(
+            text = "Suporte",
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.padding(vertical = 8.dp)
+        )
+        SettingsItem(
+            icon = Icons.Default.ContactSupport,
+            mainText = "Contato",
+            subText = "Fale conosco",
+            onClick = {}
+        )
+        SettingsItem(
+            icon = Icons.Default.Feedback,
+            mainText = "Feedback",
+            subText = "Envie sua sugestão",
+            onClick = {}
+        )
+        SettingsItem(
+            icon = Icons.Default.Info,
+            mainText = "Sobre",
+            subText = "Informações do aplicativo",
+            onClick = {}
+        )
+        SettingsItem(
+            icon = Icons.AutoMirrored.Filled.Logout,
+            mainText = "Sair",
+            subText = "Encerrar sessão atual",
+            onClick = {},
+            iconColor = MaterialTheme.colorScheme.error
+        )
+    }
+}
+
+@Composable
+fun SettingsItem(
+    icon: ImageVector,
+    mainText: String,
+    subText: String,
+    onClick: () -> Unit,
+    iconColor: Color = MaterialTheme.colorScheme.primary
+) {
+    Card(
+        onClick = onClick,
+        modifier = Modifier
+            .padding(bottom = 8.dp)
+            .fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = iconColor,
+                modifier = Modifier.size(24.dp)
+            )
+            Spacer(modifier = Modifier.width(16.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = mainText,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp
+                )
+                Text(
+                    text = subText,
+                    color = Color.Gray,
+                    fontSize = 11.sp
+                )
+            }
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = Color.Gray
+            )
+        }
+    }
+}
+
+@Composable
+fun AppVersion() {
+    val context = LocalContext.current
+    val versionName = try {
+        context.packageManager.getPackageInfo(context.packageName, 0).versionName
+    } catch (e: Exception) {
+        "1.0.0"
+    }
+
+    Text(
+        text = "Versão $versionName",
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        fontSize = 10.sp,
+        color = Color.Gray
     )
+}
+
+@Preview(showBackground = true)
+@Composable
+fun SettingsPreview() {
+    SettingsScreen(navController = rememberNavController())
 }

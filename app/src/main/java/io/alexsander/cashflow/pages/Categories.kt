@@ -111,7 +111,6 @@ fun Categories(
                     )
                 },
                 scrollBehavior = scrollBehavior,
-                windowInsets = WindowInsets.statusBars
             )
         },
         content = { innerPadding ->
@@ -347,8 +346,7 @@ fun Categories(
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 20.dp)
-                        .padding(bottom = 20.dp),
+                        .padding(horizontal = 20.dp),
                     shape = RoundedCornerShape(16.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerHighest,
                     tonalElevation = 1.dp

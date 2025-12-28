@@ -1,16 +1,23 @@
 package io.alexsander.cashflow.pages
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -40,7 +47,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
@@ -51,6 +62,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import io.alexsander.cashflow.components.ModernBackButton
 import io.alexsander.cashflow.components.ModernLargeTopAppBar
+import io.alexsander.cashflow.components.ModernNormalTopAppBar
 import io.alexsander.cashflow.ui.theme.CashFlowTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -61,56 +73,57 @@ fun ProfileScreen(
 ) {
     var isDark by remember { mutableStateOf(false) }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    val appVersion = "1.0.0" // Altere para a versão do seu app
 
-    Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        topBar = {
-            ModernLargeTopAppBar(
-                navigationIcon = {
-                    ModernBackButton(
-                        onClick = { navController.popBackStack() },
-                        label = "Settings"
-                    )
-                },
-                scrollBehavior = scrollBehavior
-            )
-        },
-    ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(0.dp)
-        ) {
-            // Profile Card
-            item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(24.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
-                    ),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-                ) {
+    // Background decorativo para realçar o efeito Glass
+    Box(modifier = Modifier.fillMaxSize()) {
+        // Círculos de gradiente ao fundo para criar profundidade
+
+        Scaffold(
+            containerColor = Color.Transparent, // Essencial para ver o fundo
+            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+            topBar = {
+                ModernNormalTopAppBar(
+                    navigationIcon = {
+                        ModernBackButton(onClick = { navController.popBackStack() })
+                    },
+                    scrollBehavior = scrollBehavior
+                )
+            },
+        ) { innerPadding ->
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                // Profile Glass Card
+                item {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .glassEffect(RoundedCornerShape(32.dp)) // Aplicando o efeito de vidro
                             .padding(24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
+                        // Avatar com Glow sutil
                         Box(
                             modifier = Modifier
-                                .size(100.dp)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
+                                .size(110.dp)
+                                .background(
+                                    Brush.linearGradient(
+                                        listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary)
+                                    ),
+                                    CircleShape,
+                                    alpha = 0.2f
+                                )
+                                .padding(8.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Person,
-                                contentDescription = "Profile picture",
-                                modifier = Modifier.size(56.dp),
+                                contentDescription = null,
+                                modifier = Modifier.size(60.dp),
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
@@ -119,102 +132,46 @@ fun ProfileScreen(
 
                         Text(
                             text = "Alexsander",
-                            style = MaterialTheme.typography.headlineSmall.copy(
-                                fontWeight = FontWeight.Bold
+                            style = MaterialTheme.typography.headlineMedium.copy(
+                                fontWeight = FontWeight.ExtraBold,
+                                letterSpacing = (-0.5).sp
                             )
                         )
 
-                        Spacer(modifier = Modifier.height(4.dp))
-
                         Text(
                             text = "alexsander@example.com",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                         )
                     }
                 }
-            }
 
-            item { Spacer(modifier = Modifier.height(32.dp)) }
+                // Section Labels com tipografia refinada
+                item { SectionHeader("Settings") }
 
-            // Settings Section
-            item {
-                Text(
-                    text = "Settings",
-                    style = MaterialTheme.typography.titleSmall.copy(
-                        fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 0.5.sp
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 12.dp)
-                )
-            }
-
-            item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer
-                    ),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-                ) {
-                    Column(modifier = Modifier.padding(vertical = 8.dp)) {
+                item {
+                    GlassCardColumn {
                         ModernProfileMenuItem(
                             text = "Edit profile",
                             icon = Icons.Default.Edit,
                             onClick = { }
                         )
-
                         ModernProfileMenuItem(
                             text = "Dark mode",
                             icon = Icons.Default.Build,
+                            showDivider = false,
                             trailing = {
-                                Switch(
-                                    checked = isDark,
-                                    onCheckedChange = { isDark = it },
-                                    colors = SwitchDefaults.colors(
-                                        checkedThumbColor = MaterialTheme.colorScheme.primary,
-                                        checkedTrackColor = MaterialTheme.colorScheme.primaryContainer
-                                    )
-                                )
+                                CustomModernSwitch(checked = isDark, onCheckedChange = { isDark = it })
                             },
-                            onClick = { isDark = !isDark },
-                            showDivider = false
+                            onClick = { isDark = !isDark }
                         )
                     }
                 }
-            }
 
-            item { Spacer(modifier = Modifier.height(24.dp)) }
+                item { SectionHeader("Account") }
 
-            // Danger Zone Section
-            item {
-                Text(
-                    text = "Account",
-                    style = MaterialTheme.typography.titleSmall.copy(
-                        fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 0.5.sp
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 12.dp)
-                )
-            }
-
-            item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f)
-                    ),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-                ) {
-                    Column(modifier = Modifier.padding(vertical = 8.dp)) {
+                item {
+                    GlassCardColumn(dangerZone = true) {
                         ModernProfileMenuItem(
                             text = "Logout",
                             icon = Icons.AutoMirrored.Filled.ExitToApp,
@@ -226,49 +183,39 @@ fun ProfileScreen(
                     }
                 }
             }
-
-            item { Spacer(modifier = Modifier.height(24.dp)) }
-
-            // About Section
-            item {
-                Text(
-                    text = "About",
-                    style = MaterialTheme.typography.titleSmall.copy(
-                        fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 0.5.sp
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 12.dp)
-                )
-            }
-
-            item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer
-                    ),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-                ) {
-                    Column(modifier = Modifier.padding(vertical = 8.dp)) {
-                        ModernProfileMenuItem(
-                            text = "Version: $appVersion",
-                            icon = Icons.Default.Build,
-                            onClick = { },
-                            showDivider = false
-                        )
-                    }
-                }
-            }
-
-            item { Spacer(modifier = Modifier.height(32.dp)) }
         }
     }
 }
 
+@Composable
+fun SectionHeader(text: String) {
+    Text(
+        text = text.uppercase(),
+        style = MaterialTheme.typography.labelLarge.copy(
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 2.sp
+        ),
+        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
+        modifier = Modifier.padding(start = 8.dp, bottom = 4.dp, top = 12.dp)
+    )
+}
+
+@Composable
+fun GlassCardColumn(
+    dangerZone: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val bgColor = if (dangerZone) MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.15f)
+    else MaterialTheme.colorScheme.surface.copy(alpha = 0.4f)
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .glassEffect(RoundedCornerShape(24.dp))
+            .background(bgColor),
+        content = content
+    )
+}
 @Composable
 fun ModernProfileMenuItem(
     text: String,
@@ -332,6 +279,80 @@ fun ModernProfileMenuItem(
         }
     }
 }
+
+
+@Composable
+fun Modifier.glassEffect(
+    shape: androidx.compose.ui.graphics.Shape,
+    borderAlpha: Float = 0.1f
+) = this
+    .graphicsLayer { clip = true; this.shape = shape }
+    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.4f)) // Transparência do vidro
+    .border(
+        width = 1.dp,
+        brush = Brush.verticalGradient(
+            colors = listOf(
+                MaterialTheme.colorScheme.onSurface.copy(alpha = borderAlpha + 0.1f),
+                MaterialTheme.colorScheme.onSurface.copy(alpha = borderAlpha)
+            )
+        ),
+        shape = shape
+    )
+
+@Composable
+fun CustomModernSwitch(
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    // Animação suave para a posição do polegar (thumb)
+    val thumbOffset by animateDpAsState(
+        targetValue = if (checked) 22.dp else 2.dp,
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "thumb_offset"
+    )
+
+    // Animação de cor para o track
+    val trackColor by animateColorAsState(
+        targetValue = if (checked)
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
+        else
+            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
+        label = "track_color"
+    )
+
+    Box(
+        modifier = Modifier
+            .width(48.dp)
+            .height(28.dp)
+            .clip(CircleShape)
+            .background(trackColor)
+            .clickable { onCheckedChange(!checked) }
+            .padding(4.dp),
+        contentAlignment = Alignment.CenterStart
+    ) {
+        // Thumb (O círculo que desliza)
+        Box(
+            modifier = Modifier
+                .offset(x = thumbOffset - 2.dp) // Ajuste fino da posição
+                .size(20.dp)
+                .graphicsLayer {
+                    shadowElevation = 4f
+                    shape = CircleShape
+                    clip = true
+                }
+                .background(
+                    if (checked) Color.White
+                    else MaterialTheme.colorScheme.surfaceVariant
+                )
+                .border(
+                    width = 0.5.dp,
+                    color = Color.White.copy(alpha = 0.5f),
+                    shape = CircleShape
+                )
+        )
+    }
+}
+
 
 @Preview(showBackground = true)
 @Composable
