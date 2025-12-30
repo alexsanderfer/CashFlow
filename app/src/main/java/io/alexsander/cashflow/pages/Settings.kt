@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -64,7 +65,7 @@ fun SettingsScreen(navController: NavController) {
     Scaffold(
         topBar = {
             ModernLargeTopAppBar(
-                title = "Configurações",
+                title = stringResource(R.string.settings),
             )
         }
     ) { paddingValues ->
@@ -80,8 +81,8 @@ fun SettingsScreen(navController: NavController) {
 
             item {
                 AccountOptionsUI(
-                    onAccountItemClick = { /* Navegação */ },
-                    onPremiumClick = { /* Navegação */ }
+                    onAccountItemClick = { /* Navigation */ },
+                    onPremiumClick = { /* Navigation */ }
                 )
             }
 
@@ -118,16 +119,16 @@ fun ProfileCardUI(onViewProfileClick: () -> Unit) {
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(text = "Olá, ", fontWeight = FontWeight.Bold)
+                    Text(text = stringResource(R.string.settings_hello), fontWeight = FontWeight.Bold)
                     Text(
-                        text = "Usuário Teste", // Hardcoded
+                        text = "Test User", // Hardcoded
                         color = MaterialTheme.colorScheme.secondary,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
                 Text(
-                    text = "usuario@exemplo.com", // Hardcoded
+                    text = "user@example.com", // Hardcoded
                     color = Color.Gray,
                     fontSize = 12.sp
                 )
@@ -138,10 +139,10 @@ fun ProfileCardUI(onViewProfileClick: () -> Unit) {
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                     contentPadding = PaddingValues(horizontal = 20.dp)
                 ) {
-                    Text("Ver Perfil", color = Color.White)
+                    Text(stringResource(R.string.settings_view_profile), color = Color.White)
                 }
             }
-            // Mantendo a imagem do seu drawable ou use um ícone se preferir
+            // Keep the image from your drawable or use an icon if you prefer
             Icon(
                 imageVector = Icons.Default.AccountCircle,
                 contentDescription = null,
@@ -156,26 +157,26 @@ fun ProfileCardUI(onViewProfileClick: () -> Unit) {
 fun AccountOptionsUI(onAccountItemClick: () -> Unit, onPremiumClick: () -> Unit) {
     Column(modifier = Modifier.padding(horizontal = 14.dp)) {
         Text(
-            text = "Conta",
+            text = stringResource(R.string.settings_account),
             style = MaterialTheme.typography.titleSmall,
             modifier = Modifier.padding(vertical = 8.dp)
         )
         SettingsItem(
             icon = Icons.Default.AccountCircle,
-            mainText = "Minha Conta",
-            subText = "Dados pessoais e e-mail",
+            mainText = stringResource(R.string.settings_my_account),
+            subText = stringResource(R.string.settings_my_account_subtitle),
             onClick = onAccountItemClick
         )
         SettingsItem(
             icon = Icons.Default.PrivacyTip,
-            mainText = "Privacidade",
-            subText = "Permissões e visibilidade",
+            mainText = stringResource(R.string.settings_privacy),
+            subText = stringResource(R.string.settings_privacy_subtitle),
             onClick = {}
         )
         SettingsItem(
             icon = Icons.Default.WorkspacePremium,
-            mainText = "Assine o Premium",
-            subText = "Remova anúncios e libere recursos",
+            mainText = stringResource(R.string.settings_subscribe_to_premium),
+            subText = stringResource(R.string.settings_subscribe_to_premium_subtitle),
             onClick = onPremiumClick
         )
     }
@@ -185,20 +186,20 @@ fun AccountOptionsUI(onAccountItemClick: () -> Unit, onPremiumClick: () -> Unit)
 fun GeneralOptionsUI() {
     Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
         Text(
-            text = "Geral",
+            text = stringResource(R.string.settings_general),
             style = MaterialTheme.typography.titleSmall,
             modifier = Modifier.padding(vertical = 8.dp)
         )
         SettingsItem(
             icon = Icons.Default.Notifications,
-            mainText = "Notificações",
-            subText = "Gerencie seus alertas",
+            mainText = stringResource(R.string.settings_notifications),
+            subText = stringResource(R.string.settings_notifications_subtitle),
             onClick = {}
         )
         SettingsItem(
             icon = Icons.Default.MoreHoriz,
-            mainText = "Customização",
-            subText = "Temas e cores",
+            mainText = stringResource(R.string.settings_customization),
+            subText = stringResource(R.string.settings_customization_subtitle),
             onClick = {}
         )
     }
@@ -208,32 +209,32 @@ fun GeneralOptionsUI() {
 fun SupportOptionsUI() {
     Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
         Text(
-            text = "Suporte",
+            text = stringResource(R.string.settings_support),
             style = MaterialTheme.typography.titleSmall,
             modifier = Modifier.padding(vertical = 8.dp)
         )
         SettingsItem(
             icon = Icons.Default.ContactSupport,
-            mainText = "Contato",
-            subText = "Fale conosco",
+            mainText = stringResource(R.string.settings_contact),
+            subText = stringResource(R.string.settings_contact_subtitle),
             onClick = {}
         )
         SettingsItem(
             icon = Icons.Default.Feedback,
-            mainText = "Feedback",
-            subText = "Envie sua sugestão",
+            mainText = stringResource(R.string.settings_feedback),
+            subText = stringResource(R.string.settings_feedback_subtitle),
             onClick = {}
         )
         SettingsItem(
             icon = Icons.Default.Info,
-            mainText = "Sobre",
-            subText = "Informações do aplicativo",
+            mainText = stringResource(R.string.settings_about),
+            subText = stringResource(R.string.settings_about_subtitle),
             onClick = {}
         )
         SettingsItem(
             icon = Icons.AutoMirrored.Filled.Logout,
-            mainText = "Sair",
-            subText = "Encerrar sessão atual",
+            mainText = stringResource(R.string.logout),
+            subText = stringResource(R.string.settings_logout_subtitle),
             onClick = {},
             iconColor = MaterialTheme.colorScheme.error
         )
@@ -295,15 +296,17 @@ fun AppVersion() {
         "1.0.0"
     }
 
-    Text(
-        text = "Versão $versionName",
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp),
-        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-        fontSize = 10.sp,
-        color = Color.Gray
-    )
+    versionName?.let {
+        Text(
+            text = stringResource(R.string.settings_version, it),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            fontSize = 10.sp,
+            color = Color.Gray
+        )
+    }
 }
 
 @Preview(showBackground = true)
@@ -311,3 +314,5 @@ fun AppVersion() {
 fun SettingsPreview() {
     SettingsScreen(navController = rememberNavController())
 }
+
+// https://youtu.be/6ZfvVZlp-0k?list=PL2LPErgfjNa2H1M5ZN0Vj2lghFfnnNlep&t=4401
