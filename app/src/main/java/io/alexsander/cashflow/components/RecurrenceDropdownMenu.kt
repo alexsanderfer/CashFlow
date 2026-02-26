@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import io.alexsander.cashflow.models.Recurrence
 
 @Composable
 fun RecurrenceDropdownMenu(
@@ -18,16 +19,28 @@ fun RecurrenceDropdownMenu(
     onDismissRequest: () -> Unit,
     items: List<String>,
     selectedItem: String,
-    onItemSelected: (String) -> Unit,
+    onItemClick: (Recurrence) -> Unit,
     offset: DpOffset = DpOffset(0.dp, 4.dp)
 ) {
+    val recurrences = listOf(
+        Recurrence.NONE,
+        Recurrence.DAILY,
+        Recurrence.WEEKLY,
+        Recurrence.MONTHLY,
+        Recurrence.YEARLY
+    )
+
     GlassmorphismDropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
-        items = items,
-        itemColors = List(items.size) { Color.Transparent },
+        items = recurrences.map { it.name },
+        itemColors = List(recurrences.size) { Color.Transparent },
         selectedItem = selectedItem,
-        onItemSelected = onItemSelected,
+        onItemSelected = { selectedName ->
+            recurrences.find { it.name == selectedName }?.let {
+                onItemClick(it)
+            }
+        },
         offset = offset
     )
 }

@@ -56,7 +56,7 @@ fun GlassmorphismDropdownMenu(
             }
 
             Popup(
-                alignment = Alignment.TopEnd,
+                alignment = Alignment.TopCenter,
                 onDismissRequest = onDismissRequest,
                 properties = PopupProperties(
                     focusable = true,

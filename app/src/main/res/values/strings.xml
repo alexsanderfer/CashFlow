@@ -34,7 +34,7 @@
     <string name="settings_notifications">Notifications</string>
     <string name="settings_notifications_subtitle">Manage your alerts</string>
     <string name="settings_customization">Customization</string>
-    <string name="settings_customization_subtitle">Themes and colors</string>
+    <string name="settings_customization_subtitle">Themes, colors, language, currency and more… </string>
     <string name="settings_support">Support</string>
     <string name="settings_contact">Contact</string>
     <string name="settings_contact_subtitle">Talk to us</string>

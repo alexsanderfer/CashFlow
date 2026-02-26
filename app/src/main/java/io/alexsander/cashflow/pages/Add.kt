@@ -26,6 +26,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -88,7 +89,6 @@ fun Add(
                 navigationIcon = {
                     ModernBackButton(
                         onClick = navController::popBackStack,
-                        label = stringResource(R.string.back)
                     )
                 }
             )
@@ -110,7 +110,6 @@ fun Add(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 indicator = { tabPositions ->
-                    // Indicador customizado que preenche todo o tab
                     Box(
                         modifier = Modifier
                             .tabIndicatorOffset(tabPositions[state.transactionType.ordinal])
@@ -220,12 +219,11 @@ fun Add(
                             onDismissRequest = { recurrenceMenuOpened = false },
                             items = recurrences.map { it.name },
                             selectedItem = state.recurrence.name,
-                            onItemSelected = { selectedName ->
-                                recurrences.find { it.name == selectedName }?.let {
-                                    addViewModel.setRecurrence(it)
-                                }
+                            onItemClick = { selectedRecurrence ->
+                                addViewModel.setRecurrence(selectedRecurrence)
                                 recurrenceMenuOpened = false
-                            }
+                            },
+                            offset = DpOffset((-140).dp, 40.dp)
                         )
                     }
                 )
@@ -366,6 +364,7 @@ fun Add(
                                 addViewModel.setCategory(selectedCategory)
                                 categoryMenuOpened = false
                             },
+                            offset = DpOffset((-140).dp, 40.dp)
                         )
                     }
                 )

@@ -106,8 +106,7 @@ fun Categories(
                 title = stringResource(R.string.categories),
                 navigationIcon = {
                     ModernBackButton(
-                        onClick = navController::popBackStack,
-                        label = stringResource(R.string.settings),
+                        onClick = navController::popBackStack
                     )
                 },
                 scrollBehavior = scrollBehavior,
@@ -346,7 +345,7 @@ fun Categories(
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 20.dp),
+                        .padding(horizontal = 12.dp),
                     shape = RoundedCornerShape(16.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerHighest,
                     tonalElevation = 1.dp
@@ -354,7 +353,7 @@ fun Categories(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(12.dp),
+                            .padding(8.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {

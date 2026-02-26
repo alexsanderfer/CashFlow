@@ -21,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.ContactSupport
 import androidx.compose.material.icons.filled.Feedback
 import androidx.compose.material.icons.filled.Info
@@ -58,6 +59,8 @@ import androidx.navigation.compose.rememberNavController
 import io.alexsander.cashflow.R
 import io.alexsander.cashflow.components.ModernBackButton
 import io.alexsander.cashflow.components.ModernLargeTopAppBar
+import io.alexsander.cashflow.navigation.CategoriesRoute
+import io.alexsander.cashflow.navigation.ProfileRoute
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -73,26 +76,26 @@ fun SettingsScreen(navController: NavController) {
             modifier = Modifier
                 .padding(paddingValues)
         ) {
-            item {
+            /*item {
                 ProfileCardUI(
-                    onViewProfileClick = { /* navController.navigate(ProfileRoute) */ }
+                    onViewProfileClick = { navController.navigate(ProfileRoute) }
                 )
-            }
+            }*/
 
-            item {
+           /* item {
                 AccountOptionsUI(
-                    onAccountItemClick = { /* Navigation */ },
-                    onPremiumClick = { /* Navigation */ }
+                    onAccountItemClick = { navController.navigate(ProfileRoute) },
+                    onPremiumClick = { *//* Navigation *//* }
                 )
-            }
+            }*/
 
             item {
-                GeneralOptionsUI()
+                GeneralOptionsUI(navController = navController)
             }
 
-            item {
+           /* item {
                 SupportOptionsUI()
-            }
+            }*/
 
             item {
                 AppVersion()
@@ -119,7 +122,10 @@ fun ProfileCardUI(onViewProfileClick: () -> Unit) {
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(text = stringResource(R.string.settings_hello), fontWeight = FontWeight.Bold)
+                    Text(
+                        text = stringResource(R.string.settings_hello),
+                        fontWeight = FontWeight.Bold
+                    )
                     Text(
                         text = "Test User", // Hardcoded
                         color = MaterialTheme.colorScheme.secondary,
@@ -183,19 +189,28 @@ fun AccountOptionsUI(onAccountItemClick: () -> Unit, onPremiumClick: () -> Unit)
 }
 
 @Composable
-fun GeneralOptionsUI() {
+fun GeneralOptionsUI(navController: NavController) {
     Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
         Text(
             text = stringResource(R.string.settings_general),
             style = MaterialTheme.typography.titleSmall,
             modifier = Modifier.padding(vertical = 8.dp)
         )
+        // Categories
         SettingsItem(
+            icon = Icons.Default.Category,
+            mainText = stringResource(R.string.categories),
+            subText = stringResource(R.string.categories),
+            onClick = { navController.navigate(CategoriesRoute) }
+        )
+        //Notifications TODO: Add notifications?
+        /*SettingsItem(
             icon = Icons.Default.Notifications,
             mainText = stringResource(R.string.settings_notifications),
             subText = stringResource(R.string.settings_notifications_subtitle),
             onClick = {}
-        )
+        )*/
+        // Customizations
         SettingsItem(
             icon = Icons.Default.MoreHoriz,
             mainText = stringResource(R.string.settings_customization),
