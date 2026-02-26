@@ -16,6 +16,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,6 +27,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -71,6 +73,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
@@ -78,6 +81,7 @@ import io.alexsander.cashflow.R
 import io.alexsander.cashflow.components.ModernBackButton
 import io.alexsander.cashflow.components.ModernLargeTopAppBar
 import io.alexsander.cashflow.components.RecurrenceDropdownMenu
+import io.alexsander.cashflow.models.ExpensesViewModel
 import io.alexsander.cashflow.models.Recurrence
 import io.alexsander.cashflow.models.Recurrence.DAILY
 import io.alexsander.cashflow.models.Recurrence.MONTHLY
@@ -87,6 +91,7 @@ import io.alexsander.cashflow.models.Recurrence.YEARLY
 import io.alexsander.cashflow.models.TransactionType
 import io.alexsander.cashflow.navigation.Add
 import io.alexsander.cashflow.ui.theme.CashFlowTheme
+import io.alexsander.cashflow.utils.getCurrencySymbol
 import io.alexsander.cashflow.viewmodels.AddViewModel
 import java.text.NumberFormat
 import java.util.Currency
@@ -97,22 +102,16 @@ import java.util.Locale
 fun Expense(
     modifier: Modifier = Modifier,
     navController: NavController,
-    addViewModel: AddViewModel = viewModel(),
+    viewModel: ExpensesViewModel = viewModel(),
 ) {
     val recurrences = listOf(DAILY, WEEKLY, MONTHLY, YEARLY)
-    val state by addViewModel.uiState.collectAsState()
+    val state by viewModel.uiState.collectAsState()
     var recurrenceModalOpened by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
             ModernLargeTopAppBar(
                 title = stringResource(R.string.expenses),
-                actions = {
-                    Icon(
-                        imageVector = Icons.Default.DateRange,
-                        contentDescription = "Filter expenses",
-                    )
-                },
             )
         },
     ) { innerPadding ->
@@ -133,39 +132,73 @@ fun Expense(
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Box(contentAlignment = Alignment.Center) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    // Set this background as black for test
+                    modifier = Modifier
+                        .background(
+                            color = MaterialTheme.colorScheme.primary,
+                            shape = RoundedCornerShape(6.dp)
+                        )
+                        .padding(horizontal = 8.dp)
+
+                ) {
                     Row(
                         modifier = Modifier
                             .clip(RoundedCornerShape(12.dp))
                             .clickable { recurrenceModalOpened = true }
-                            .padding(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                            .padding(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
-                            text = state.recurrence.name,
+                            text = state.recurrence.target.lowercase(),
                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.primary
+                            color = MaterialTheme.colorScheme.background
                         )
                         Icon(
-                            imageVector = if (recurrenceModalOpened) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                            painter = painterResource(R.drawable.ic_chevron_up_and_down),
                             contentDescription = "Select Recurrence",
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(20.dp)
+                            tint = MaterialTheme.colorScheme.background,
+                            modifier = Modifier.size(16.dp)
                         )
                     }
 
                     RecurrenceDropdownMenu(
                         expanded = recurrenceModalOpened,
                         onDismissRequest = { recurrenceModalOpened = false },
-                        items = recurrences.map { it.name },
-                        selectedItem = state.recurrence.name,
+                        items = recurrences.map { it.target },
+                        selectedItem = state.recurrence.target,
                         onItemClick = { selectedRecurrence ->
-                            addViewModel.setRecurrence(selectedRecurrence)
+                            viewModel.setRecurrence(selectedRecurrence)
                             recurrenceModalOpened = false
                         },
                         offset = DpOffset(0.dp, 40.dp)
                     )
                 }
+            }
+            Spacer(modifier = Modifier.height(32.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    text = getCurrencySymbol(),
+                    style = MaterialTheme.typography.bodySmall,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.offset(
+                        x = (-1).dp,
+                        y = (-4).dp
+                    )
+                )
+                Text(
+                    text = "1250.55",
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontSize = 26.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
             }
         }
     }
