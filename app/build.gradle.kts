@@ -8,8 +8,9 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
-    id("kotlin-parcelize")
     alias(libs.plugins.kotlin.serialization)
+    id("kotlin-parcelize")
+    id("com.google.devtools.ksp") version "2.3.5"
 }
 
 android {
@@ -64,16 +65,26 @@ dependencies {
     implementation(libs.compose.color.picker)
 
     // adds all APIs (recommended for bootstrapping new projects)
-    implementation("com.composables:composeunstyled:1.49.3")
+    implementation(libs.composeunstyled)
 
     // adds theming APIs
-    implementation("com.composables:composeunstyled-theming:1.49.3")
+    implementation(libs.composeunstyled.theming)
 
     // adds component primitives for building components
-    implementation("com.composables:composeunstyled-primitives:1.49.3")
+    implementation(libs.composeunstyled.primitives)
 
     // adds themes for native look and feel
-    implementation("com.composables:composeunstyled-platformtheme:1.49.3")
+    implementation(libs.composeunstyled.platformtheme)
+
+    // Fake Data
+    implementation(libs.kotlin.faker)
+
+    // Room Local Database
+    implementation(libs.androidx.room.runtime)
+
+    // KSP & Dagger
+    ksp(libs.google.dagger.compiler)
+    annotationProcessor(libs.google.dagger.compiler)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

@@ -74,7 +74,8 @@ fun SettingsScreen(navController: NavController) {
     ) { paddingValues ->
         LazyColumn(
             modifier = Modifier
-                .padding(paddingValues)
+                .padding(paddingValues),
+            contentPadding = PaddingValues(bottom = 120.dp) // Space to avoid being under the floating bottom navigation bar
         ) {
             /*item {
                 ProfileCardUI(
@@ -99,10 +100,6 @@ fun SettingsScreen(navController: NavController) {
 
             item {
                 AppVersion()
-            }
-
-            item {
-                Spacer(modifier = Modifier.height(150.dp))
             }
         }
     }

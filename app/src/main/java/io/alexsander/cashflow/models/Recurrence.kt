@@ -17,10 +17,10 @@ sealed class Recurrence(val name: String, val target: String) {
 fun String.toRecurrence(): Recurrence {
     return when (this) {
         "None" -> Recurrence.NONE
-        "Daily" -> Recurrence.DAILY
-        "Weekly" -> Recurrence.WEEKLY
-        "Monthly" -> Recurrence.MONTHLY
-        "Yearly" -> Recurrence.YEARLY
+        "Daily", "Today" -> Recurrence.DAILY
+        "Weekly", "This week" -> Recurrence.WEEKLY
+        "Monthly", "This month" -> Recurrence.MONTHLY
+        "Yearly", "This year" -> Recurrence.YEARLY
         else -> Recurrence.NONE
     }
 }

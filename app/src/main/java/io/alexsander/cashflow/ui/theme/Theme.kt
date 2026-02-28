@@ -85,13 +85,13 @@ fun CashFlowTheme(
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+        dynamicColor -> {
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
 
         darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+        else -> DarkColorScheme
     }
 
     val customColorScheme = colorScheme.copy(
@@ -104,7 +104,6 @@ fun CashFlowTheme(
 
     MaterialTheme(
         colorScheme = customColorScheme,
-        //colorScheme = DarkColorScheme, -> To force dark theme only
         typography = Typography,
         content = content
     )

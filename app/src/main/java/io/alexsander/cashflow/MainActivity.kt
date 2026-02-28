@@ -6,6 +6,8 @@
 
 package io.alexsander.cashflow
 
+import android.annotation.SuppressLint
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -33,14 +35,14 @@ private fun NavDestination?.shouldShowBottomBar(): Boolean {
     }
 }
 
+@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.auto(
-                android.graphics.Color.TRANSPARENT,
-                android.graphics.Color.TRANSPARENT
+            statusBarStyle = SystemBarStyle.dark(
+                Color.BLACK,
             )
         )
         setContent {

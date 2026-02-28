@@ -6,41 +6,67 @@
 
 package io.alexsander.cashflow.pages
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import io.alexsander.cashflow.R
 import io.alexsander.cashflow.components.ModernLargeTopAppBar
-import io.alexsander.cashflow.models.TransactionType
-import io.alexsander.cashflow.navigation.Add
+import io.alexsander.cashflow.components.RecurrenceDropdownMenu
+import io.alexsander.cashflow.components.incomeList.IncomesList
+import io.alexsander.cashflow.viewmodels.IncomesViewModel
+import io.alexsander.cashflow.models.Recurrence.DAILY
+import io.alexsander.cashflow.models.Recurrence.MONTHLY
+import io.alexsander.cashflow.models.Recurrence.WEEKLY
+import io.alexsander.cashflow.models.Recurrence.YEARLY
 import io.alexsander.cashflow.ui.theme.CashFlowTheme
+import io.alexsander.cashflow.utils.formatLocalizedAmount
+import io.alexsander.cashflow.utils.getCurrencySymbol
 
 @ExperimentalMaterial3Api
 @Composable
 fun Income(
     modifier: Modifier = Modifier,
-    navController: NavController
+    navController: NavController,
+    viewModel: IncomesViewModel = viewModel(),
 ) {
+    val recurrences = listOf(DAILY, WEEKLY, MONTHLY, YEARLY)
+    val state by viewModel.uiState.collectAsState()
+    var recurrenceModalOpened by remember { mutableStateOf(false) }
+
     Scaffold(
         topBar = {
             ModernLargeTopAppBar(
@@ -51,15 +77,87 @@ fun Income(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
-            verticalArrangement = Arrangement.Center,
+                .padding(innerPadding)
+                .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(modifier = Modifier.height(16.dp))
-            Text("Hello Incomes")
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    text = "Total for:",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .background(
+                            color = MaterialTheme.colorScheme.primary,
+                            shape = RoundedCornerShape(6.dp)
+                        )
+                        .padding(horizontal = 8.dp)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable { recurrenceModalOpened = true }
+                            .padding(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            text = state.recurrence.target.lowercase(),
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.background
+                        )
+                        Icon(
+                            painter = painterResource(R.drawable.ic_chevron_up_and_down),
+                            contentDescription = "Select Recurrence",
+                            tint = MaterialTheme.colorScheme.background,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                    RecurrenceDropdownMenu(
+                        expanded = recurrenceModalOpened,
+                        onDismissRequest = { recurrenceModalOpened = false },
+                        items = recurrences.map { it.target },
+                        selectedItem = state.recurrence.target,
+                        onItemClick = { selectedRecurrence ->
+                            viewModel.setRecurrence(selectedRecurrence)
+                            recurrenceModalOpened = false
+                        },
+                        offset = DpOffset(0.dp, 40.dp)
+                    )
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    text = getCurrencySymbol(),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier
+                        .padding(end = 2.dp)
+                )
+                Text(
+                    text = state.grandTotal.formatLocalizedAmount(),
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontSize = 26.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+
+            IncomesList(
+                incomes = state.incomes,
+                recurrence = state.recurrence
+            )
         }
     }
-
 }
 
 @ExperimentalMaterial3Api
@@ -67,8 +165,7 @@ fun Income(
 @Composable
 private fun IncomePreview() {
     CashFlowTheme {
-        val navController = rememberNavController()
-        Income(navController = navController)
+        Income(navController = rememberNavController())
     }
 }
 
