@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.composeunstyled.Text
 import io.alexsander.cashflow.models.Category
+import io.alexsander.cashflow.models.Expense
 import io.alexsander.cashflow.models.Recurrence
 import io.alexsander.cashflow.ui.theme.CashFlowTheme
 import io.alexsander.cashflow.utils.formatLocalizedAmount
@@ -37,6 +38,7 @@ fun ExpenseItem(
     modifier: Modifier = Modifier,
     amount: Double,
     note: String,
+    expenses: Expense,
     recurrence: Recurrence,
     date: LocalDate,
     category: Category
@@ -85,25 +87,6 @@ fun ExpenseItem(
                 date.toString(),
                 modifier = Modifier.padding(top = 4.dp),
                 color = MaterialTheme.colorScheme.onSurface,
-            )
-        }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun ExpenseItemPreview() {
-    CashFlowTheme(dynamicColor = false) {
-        Surface {
-            ExpenseItem(
-                amount = 100.0,
-                note = "Groceries",
-                recurrence = Recurrence.DAILY,
-                date = LocalDate.now(),
-                category = Category(
-                    name = "Food",
-                    color = Color.Red
-                )
             )
         }
     }

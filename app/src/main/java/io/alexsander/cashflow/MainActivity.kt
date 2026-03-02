@@ -46,7 +46,7 @@ class MainActivity : ComponentActivity() {
             )
         )
         setContent {
-            CashFlowTheme {
+            CashFlowTheme(darkTheme = true) {
                 val navController = rememberNavController()
                 val navBackStackEntry by navController.currentBackStackEntryAsState()
                 val currentDestination = navBackStackEntry?.destination

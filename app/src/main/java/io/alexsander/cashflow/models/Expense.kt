@@ -6,9 +6,8 @@
 
 package io.alexsander.cashflow.models
 
-import androidx.compose.ui.graphics.Color
-import io.github.serpro69.kfaker.Faker
 import java.time.LocalDate
+import kotlin.collections.listOf
 
 data class Expense(
     val id: Int,
@@ -18,4 +17,36 @@ data class Expense(
     val date: LocalDate,
     val category: Category
 )
+data class DayExpenses(
+    val expenses: MutableList<Expense>,
+    val total: Double,
+)
+
+fun List<Expense>.groupByDay(): MutableMap<LocalDate, DayExpenses> {
+    val dataMap: MutableMap<LocalDate, DayExpenses> = mutableMapOf()
+
+    this.forEach { expense ->
+        val date = expense.date
+
+        if (dataMap[date] == null) {
+            dataMap[date] = DayExpenses(
+                expenses = mutableListOf(),
+                total = 0.0
+            )
+        }
+
+        dataMap[date]?.expenses?.add(expense)
+        dataMap[date]?.total?.plus(expense.amount)
+
+    }
+
+    return dataMap.toSortedMap { a, b ->
+        when {
+            a > b -> 1
+            a < b -> -1
+            else -> 0
+        }
+    }
+
+}
 

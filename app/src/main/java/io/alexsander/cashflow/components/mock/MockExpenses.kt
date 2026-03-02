@@ -13,7 +13,6 @@ import io.alexsander.cashflow.models.Recurrence
 import io.github.serpro69.kfaker.Faker
 import java.time.LocalDate
 
-val faker = Faker()
 val mockExpenses: List<Expense> by lazy {
     val faker = Faker()
     val categories = listOf(
@@ -38,11 +37,11 @@ val mockExpenses: List<Expense> by lazy {
     val thisYear = today.withMonth(1).withDayOfMonth(1)
 
     val dates = listOf(
-        today, today, today, // 3 for today
-        yesterday, yesterday, // 2 for yesterday
-        thisWeek, thisWeek.minusDays(1), // some for this week
-        thisMonth, thisMonth.plusDays(2), // some for this month
-        thisYear, thisYear.plusMonths(1) // some for this year
+        today, today, today,
+        yesterday, yesterday,
+        thisWeek, thisWeek.minusDays(1),
+        thisMonth, thisMonth.plusDays(2),
+        thisYear, thisYear.plusMonths(1)
     )
 
     List(30) { index ->

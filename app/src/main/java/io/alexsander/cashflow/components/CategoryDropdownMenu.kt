@@ -21,11 +21,21 @@ fun CategoryDropdownMenu(
     itemColors: List<Color>? = null,
     selectedItem: String,
     onItemSelected: (Category) -> Unit,
+    onAddNewCategory: () -> Unit,
     offset: DpOffset = DpOffset(0.dp, 4.dp),
 ) {
     // Map Category objects to names and colors expected by GlassmorphismDropdownMenu
-    val itemNames = if (items.isEmpty()) listOf("No categories") else items.map { it.name }
-    val colors = if (items.isEmpty()) listOf(Color.Gray) else (itemColors ?: items.map { it.color })
+    val itemNames = if (items.isEmpty()) {
+        listOf("No categories", "Add New Category")
+    } else {
+        items.map { it.name } + "Add New Category"
+    }
+
+    val colors = if (items.isEmpty()) {
+        listOf(Color.Gray, Color.Transparent)
+    } else {
+        (itemColors ?: items.map { it.color }) + Color.Transparent
+    }
 
     GlassmorphismDropdownMenu(
         expanded = expanded,
@@ -34,6 +44,11 @@ fun CategoryDropdownMenu(
         itemColors = colors,
         selectedItem = selectedItem,
         onItemSelected = { selectedName ->
+            if (selectedName == "add new category") {
+                onAddNewCategory()
+                return@GlassmorphismDropdownMenu
+            }
+
             if (items.isEmpty()) return@GlassmorphismDropdownMenu
 
             // Convert selected name back to Category and invoke the provided callback

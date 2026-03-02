@@ -33,6 +33,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import io.alexsander.cashflow.R
+import io.alexsander.cashflow.navigation.CategoriesRoute
 import io.alexsander.cashflow.components.CategoryDropdownMenu
 import io.alexsander.cashflow.components.DatePickerModal
 import io.alexsander.cashflow.components.ModernBackButton
@@ -362,6 +363,10 @@ fun Add(
                             selectedItem = state.category ?: "Select a category",
                             onItemSelected = { selectedCategory: Category ->
                                 addViewModel.setCategory(selectedCategory)
+                                categoryMenuOpened = false
+                            },
+                            onAddNewCategory = {
+                                navController.navigate(CategoriesRoute)
                                 categoryMenuOpened = false
                             },
                             offset = DpOffset((-140).dp, 40.dp)

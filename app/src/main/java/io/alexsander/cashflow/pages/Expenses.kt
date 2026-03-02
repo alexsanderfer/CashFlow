@@ -88,7 +88,7 @@ fun Expense(
             ) {
                 Text(
                     text = "Total for:",
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.headlineMedium,
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Box(
