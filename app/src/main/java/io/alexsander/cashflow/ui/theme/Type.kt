@@ -1,9 +1,3 @@
-/*
- * Copyright (c) 2025. Created by Alexsander at 10/22. All rights reserved.
- * GitHub: https://github.com/alexsanderfer/
- * Portfolio: https://alexsanderfer.netlify.app/
- */
-
 package io.alexsander.cashflow.ui.theme
 
 import androidx.compose.material3.Typography
@@ -56,5 +50,4 @@ val Typography = Typography(
         fontSize = 13.sp,
         lineHeight = 18.sp
     ),
-
-    )
+)

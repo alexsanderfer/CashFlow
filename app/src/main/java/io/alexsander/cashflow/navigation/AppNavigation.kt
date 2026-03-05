@@ -1,5 +1,6 @@
 package io.alexsander.cashflow.navigation
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -78,6 +79,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
 }
 
 @ExperimentalMaterial3Api
+@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
 fun MainAppContainer(navController: NavHostController) {
     val bottomNavController = rememberNavController()
@@ -116,7 +118,7 @@ fun MainAppContainer(navController: NavHostController) {
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { navController.navigate(Add(transactionType = "EXPENSE")) },
-                containerColor = MaterialTheme.colorScheme.primary,
+                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
                 shape = CircleShape,
                 modifier = Modifier
                     .offset(y = 68.dp)
@@ -126,7 +128,7 @@ fun MainAppContainer(navController: NavHostController) {
             }
         },
         floatingActionButtonPosition = FabPosition.Center
-    ) { paddingValues ->
+    ) {  paddingValues ->
         // Renderizamos o NavHost ocupando a tela toda para o conteúdo passar por baixo da barra
         NavHost(
             navController = bottomNavController,

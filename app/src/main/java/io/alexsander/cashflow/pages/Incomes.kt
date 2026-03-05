@@ -53,6 +53,7 @@ import io.alexsander.cashflow.models.Recurrence.MONTHLY
 import io.alexsander.cashflow.models.Recurrence.WEEKLY
 import io.alexsander.cashflow.models.Recurrence.YEARLY
 import io.alexsander.cashflow.ui.theme.CashFlowTheme
+import io.alexsander.cashflow.ui.theme.FillTertiary
 import io.alexsander.cashflow.utils.formatLocalizedAmount
 import io.alexsander.cashflow.utils.getCurrencySymbol
 
@@ -95,15 +96,15 @@ fun Income(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
                         .background(
-                            color = MaterialTheme.colorScheme.primary,
+                            color = FillTertiary,
                             shape = RoundedCornerShape(6.dp)
                         )
+                        .clip(RoundedCornerShape(6.dp))
+                        .clickable { recurrenceModalOpened = true }
                         .padding(horizontal = 8.dp)
                 ) {
                     Row(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(12.dp))
-                            .clickable { recurrenceModalOpened = true }
                             .padding(6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -111,12 +112,12 @@ fun Income(
                         Text(
                             text = state.recurrence.target.lowercase(),
                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.background
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Icon(
                             painter = painterResource(R.drawable.ic_chevron_up_and_down),
                             contentDescription = "Select Recurrence",
-                            tint = MaterialTheme.colorScheme.background,
+                            tint = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.size(16.dp)
                         )
                     }
@@ -168,5 +169,3 @@ private fun IncomePreview() {
         Income(navController = rememberNavController())
     }
 }
-
-

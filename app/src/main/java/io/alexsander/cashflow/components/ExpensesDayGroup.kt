@@ -6,9 +6,13 @@
 
 package io.alexsander.cashflow.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -16,15 +20,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.alexsander.cashflow.components.expenseList.ExpensesList
-import io.alexsander.cashflow.components.mock.mockExpenses
 import io.alexsander.cashflow.models.DayExpenses
 import io.alexsander.cashflow.models.Expense
 import io.alexsander.cashflow.components.utils.*
 import io.alexsander.cashflow.models.Category
-import io.alexsander.cashflow.models.Recurrence
+import io.alexsander.cashflow.utils.formatLocalizedAmount
+import io.alexsander.cashflow.utils.getCurrencySymbol
 import java.time.LocalDate
 
 @Composable
@@ -34,8 +39,11 @@ fun ExpensesDayGroup(
     expenses: List<Expense>,
     category: Category
 ) {
+    val getTotalDayExpenseSum = dayExpenses.total
+    val getTotalAmountAndSymbol =
+        "${getCurrencySymbol()} ${getTotalDayExpenseSum.formatLocalizedAmount()}"
 
-    Column() {
+    Column {
         Row(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
@@ -43,22 +51,74 @@ fun ExpensesDayGroup(
             Text(
                 text = date.formatDay() ?: "",
                 style = MaterialTheme.typography.headlineSmall,
-                fontSize = 20.sp,
+                fontSize = 18.sp,
                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
             )
         }
-        HorizontalDivider(
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .align(Alignment.CenterHorizontally)
+                .background(
+                    Brush.horizontalGradient(
+                        listOf(
+                            Color.Transparent,
+                            MaterialTheme.colorScheme.secondary.copy(0.2f),
+                            Color.Transparent
+                        )
+                    )
+                )
+        )
+
+        Column(
             modifier = Modifier.padding(top = 4.dp, bottom = 4.dp),
-            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.1f)
+        ) {
+            dayExpenses.expenses.forEach { expense ->
+                ExpenseRow(
+                    expenses = expense,
+                    category = category,
+                    recurrence = expense.recurrence,
+                    date = expense.date,
+                    amount = expense.amount,
+                    note = expense.note,
+                )
+            }
+        }
+
+        Row(
+            horizontalArrangement = Arrangement.SpaceBetween,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 4.dp, bottom = 4.dp, end = 12.dp),
+        ) {
+            Text(
+                text = "Total:",
+                style = MaterialTheme.typography.headlineSmall,
+                fontSize = 18.sp,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
+            )
+            Text(
+                text = getTotalAmountAndSymbol,
+                style = MaterialTheme.typography.headlineSmall,
+                fontSize = 18.sp,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
+            )
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .align(Alignment.CenterHorizontally)
+                .background(
+                    Brush.horizontalGradient(
+                        listOf(
+                            Color.Transparent,
+                            MaterialTheme.colorScheme.secondary.copy(0.2f),
+                            Color.Transparent
+                        )
+                    )
+                )
         )
     }
-
-    ExpenseItem(
-        expenses = expenses,
-        amount = 10.0,
-        note = "Netflix Subscription",
-        recurrence = Recurrence.DAILY,
-        date = date,
-        category = category
-    )
 }

@@ -6,15 +6,16 @@
 
 package io.alexsander.cashflow.models
 
+import io.alexsander.cashflow.components.utils.getEffectiveDate
 import java.time.LocalDate
-import kotlin.collections.listOf
+import java.time.LocalDateTime
 
 data class Expense(
     val id: Int,
     val amount: Double,
     val recurrence: Recurrence,
     val note: String,
-    val date: LocalDate,
+    val date: LocalDateTime,
     val category: Category
 )
 data class DayExpenses(
@@ -22,31 +23,23 @@ data class DayExpenses(
     val total: Double,
 )
 
-fun List<Expense>.groupByDay(): MutableMap<LocalDate, DayExpenses> {
+fun List<Expense>.groupByDay(): Map<LocalDate, DayExpenses> {
     val dataMap: MutableMap<LocalDate, DayExpenses> = mutableMapOf()
 
     this.forEach { expense ->
-        val date = expense.date
+        // Using the effective date logic to group expenses
+        val date = expense.date.getEffectiveDate()
 
-        if (dataMap[date] == null) {
-            dataMap[date] = DayExpenses(
-                expenses = mutableListOf(),
-                total = 0.0
-            )
+        val currentDayExpenses = dataMap.getOrPut(date) {
+            DayExpenses(expenses = mutableListOf(), total = 0.0)
         }
-
-        dataMap[date]?.expenses?.add(expense)
-        dataMap[date]?.total?.plus(expense.amount)
-
+        
+        currentDayExpenses.expenses.add(expense)
+        // Note: the original total plus was not reassigned
+        dataMap[date] = currentDayExpenses.copy(
+            total = currentDayExpenses.total + expense.amount
+        )
     }
 
-    return dataMap.toSortedMap { a, b ->
-        when {
-            a > b -> 1
-            a < b -> -1
-            else -> 0
-        }
-    }
-
+    return dataMap.toSortedMap(compareByDescending { it })
 }
-

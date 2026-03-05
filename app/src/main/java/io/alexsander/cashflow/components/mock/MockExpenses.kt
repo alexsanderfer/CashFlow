@@ -12,6 +12,8 @@ import io.alexsander.cashflow.models.Expense
 import io.alexsander.cashflow.models.Recurrence
 import io.github.serpro69.kfaker.Faker
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
 
 val mockExpenses: List<Expense> by lazy {
     val faker = Faker()
@@ -50,18 +52,19 @@ val mockExpenses: List<Expense> by lazy {
         } else {
             today.minusDays(faker.random.nextLong(365))
         }
+        
+        val randomTime = LocalTime.of(
+            faker.random.nextInt(0, 23),
+            faker.random.nextInt(0, 59)
+        )
 
         Expense(
             id = index,
             amount = faker.random.nextInt(min = 100, max = 5000).toDouble() / 100.0,
             recurrence = recurrences.random(),
             note = faker.commerce.productName(),
-            date = date,
+            date = date.atTime(randomTime),
             category = categories.random()
         )
     }
 }
-
-
-
-

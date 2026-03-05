@@ -34,8 +34,8 @@ class ExpensesViewModel : ViewModel() {
         val today = LocalDate.now()
         val filteredExpenses = mockExpenses.filter { expense ->
             when (recurrence) {
-                Recurrence.DAILY -> expense.date.isEqual(today)
-                Recurrence.WEEKLY -> ChronoUnit.DAYS.between(expense.date, today) < 7
+                Recurrence.DAILY -> expense.date.toLocalDate().isEqual(today)
+                Recurrence.WEEKLY -> ChronoUnit.DAYS.between(expense.date.toLocalDate(), today) < 7
                 Recurrence.MONTHLY -> expense.date.month == today.month && expense.date.year == today.year
                 Recurrence.YEARLY -> expense.date.year == today.year
                 else -> true
