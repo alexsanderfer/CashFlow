@@ -55,15 +55,17 @@ fun AppNavigation(modifier: Modifier = Modifier) {
     ) {
         // O MainAppContainer agora é o dono das abas
         composable<MainApp> {
-            MainAppContainer(navController = navController)
+            MainAppContainer(rootNavController = navController)
         }
 
         // Telas que NÃO devem ter BottomBar (Sobrepõem tudo)
-        composable<Add> { backStackEntry ->
-            val args = backStackEntry.toRoute<Add>()
+        composable<AddRoute> { backStackEntry ->
+            val args = backStackEntry.toRoute<AddRoute>()
             val transactionType = try {
                 TransactionType.valueOf(args.transactionType)
-            } catch (e: Exception) { TransactionType.EXPENSE }
+            } catch (e: Exception) {
+                TransactionType.EXPENSE
+            }
 
             Add(navController = navController, initialTransactionType = transactionType)
         }
@@ -81,7 +83,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
 @ExperimentalMaterial3Api
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
-fun MainAppContainer(navController: NavHostController) {
+fun MainAppContainer(rootNavController: NavHostController) {
     val bottomNavController = rememberNavController()
     val navBackStackEntry by bottomNavController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
@@ -95,50 +97,33 @@ fun MainAppContainer(navController: NavHostController) {
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        containerColor = Color.Transparent, // Essencial para o efeito glass de fundo
         bottomBar = {
-            // Container do Glassmorphism para a BottomBar
-            Box(
-                modifier = Modifier
-                    .padding(horizontal = 16.dp, vertical = 20.dp) // Flutuante para estilo moderno
-                    .glassEffect(RoundedCornerShape(24.dp))
-            ) {
-                BottomNavigationBar(
-                    selectedPage = selectedPage,
-                    onPageSelected = { newRoute ->
+            BottomNavigationBar(
+                selectedPage = selectedPage,
+                onPageSelected = { newRoute ->
+                    if (newRoute is AddRoute) {
+                        rootNavController.navigate(newRoute)
+                    } else {
                         bottomNavController.navigate(newRoute) {
                             popUpTo(bottomNavController.graph.startDestinationId) { saveState = true }
                             launchSingleTop = true
                             restoreState = true
                         }
                     }
-                )
-            }
+                }
+            )
         },
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = { navController.navigate(Add(transactionType = "EXPENSE")) },
-                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                shape = CircleShape,
-                modifier = Modifier
-                    .offset(y = 68.dp)
-                    .size(60.dp)
-            ) {
-                Icon(painter = painterResource(R.drawable.ic_add_fill), contentDescription = null)
-            }
-        },
-        floatingActionButtonPosition = FabPosition.Center
-    ) {  paddingValues ->
+    ) { paddingValues ->
         // Renderizamos o NavHost ocupando a tela toda para o conteúdo passar por baixo da barra
         NavHost(
             navController = bottomNavController,
             startDestination = ExpensesRoute,
             modifier = Modifier.fillMaxSize()
         ) {
-            composable<ExpensesRoute> { Expense(navController = navController) }
-            composable<IncomesRoute> { Income(navController = navController) }
-            composable<ReportsRoute> { Reports(navController = navController) }
-            composable<SettingsRoute> { SettingsScreen(navController = navController) }
+            composable<ExpensesRoute> { Expense(navController = rootNavController) }
+            composable<IncomesRoute> { Income(navController = rootNavController) }
+            composable<ReportsRoute> { Reports(navController = rootNavController) }
+            composable<SettingsRoute> { SettingsScreen(navController = rootNavController) }
         }
     }
 }

@@ -21,7 +21,7 @@ object IncomesRoute
 object ReportsRoute
 
 @Serializable
-data class Add(
+data class AddRoute(
     val transactionType: String = "EXPENSE"
 )
 

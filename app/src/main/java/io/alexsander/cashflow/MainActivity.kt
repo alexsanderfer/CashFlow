@@ -22,7 +22,7 @@ import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import io.alexsander.cashflow.navigation.Add
+import io.alexsander.cashflow.navigation.AddRoute
 import io.alexsander.cashflow.navigation.AppNavigation
 import io.alexsander.cashflow.navigation.CategoriesRoute
 import io.alexsander.cashflow.ui.theme.CashFlowTheme
@@ -30,7 +30,7 @@ import io.alexsander.cashflow.ui.theme.CashFlowTheme
 private fun NavDestination?.shouldShowBottomBar(): Boolean {
     return when {
         this?.hasRoute<CategoriesRoute>() == true -> false
-        this?.hasRoute<Add>() == true -> false
+        this?.hasRoute<AddRoute>() == true -> false
         else -> true
     }
 }
