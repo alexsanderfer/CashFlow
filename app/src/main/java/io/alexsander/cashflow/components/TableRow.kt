@@ -8,6 +8,7 @@ package io.alexsander.cashflow.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -21,9 +22,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.alexsander.cashflow.R
-import io.alexsander.cashflow.ui.theme.Destructive
+import io.alexsander.cashflow.ui.theme.CashFlowTheme
 
 @Composable
 fun TableRow(
@@ -37,7 +39,7 @@ fun TableRow(
 ) {
 
     val textColor = if (isDestructive) {
-        Destructive
+        MaterialTheme.colorScheme.error
     } else {
         MaterialTheme.colorScheme.onSurface
     }
@@ -76,6 +78,45 @@ fun TableRow(
                 )
             }
             detailContent?.invoke(this)
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun TableRowPreview() {
+    CashFlowTheme {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            TableRow(
+                label = "Standard Row",
+                hasArrow = true,
+                onClick = {}
+            )
+            TableRow(
+                label = "Standard Row",
+                hasArrow = true,
+                onClick = {}
+            )
+            TableRow(
+                label = "Destructive Row",
+                isDestructive = true,
+                hasArrow = true,
+                onClick = {}
+            )
+            TableRow(
+                label = "Row with Content",
+                content = {
+                    Text(
+                        text = "Detail",
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    )
+                },
+                onClick = {}
+            )
         }
     }
 }

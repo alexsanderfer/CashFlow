@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
-import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -21,10 +20,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
@@ -39,8 +36,7 @@ import io.alexsander.cashflow.components.DatePickerModal
 import io.alexsander.cashflow.components.ModernBackButton
 import io.alexsander.cashflow.components.ModernLargeTopAppBar
 import io.alexsander.cashflow.components.RecurrenceDropdownMenu
-import io.alexsander.cashflow.components.TableRow
-import io.alexsander.cashflow.components.UnstyledTextField
+import io.alexsander.cashflow.components.textfields.CustomTextField
 import io.alexsander.cashflow.models.Category
 import io.alexsander.cashflow.models.Recurrence.*
 import io.alexsander.cashflow.models.TransactionType
@@ -103,21 +99,21 @@ fun Add(
             Spacer(modifier = Modifier.height(16.dp))
 
             // TabRow para alternar entre Expenses e Incomes
-            TabRow(
+            SecondaryTabRow(
                 selectedTabIndex = state.transactionType.ordinal,
                 modifier = Modifier
                     .padding(horizontal = 16.dp)
                     .clip(Shapes.large),
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 contentColor = MaterialTheme.colorScheme.onSurface,
-                indicator = { tabPositions ->
-                    Box(
+                indicator = {
+                    TabRowDefaults.SecondaryIndicator(
                         modifier = Modifier
-                            .tabIndicatorOffset(tabPositions[state.transactionType.ordinal])
+                            .tabIndicatorOffset(state.transactionType.ordinal, matchContentSize = false)
                             .fillMaxHeight()
                             .padding(4.dp)
-                            .clip(Shapes.medium)
-                            .background(MaterialTheme.colorScheme.primary)
+                            .clip(Shapes.medium),
+                        color = MaterialTheme.colorScheme.primary
                     )
                 },
                 divider = {}
@@ -149,67 +145,51 @@ fun Add(
             Column(
                 modifier = Modifier
                     .padding(16.dp)
-                    .clip(Shapes.large)
-                    .background(
-                        MaterialTheme.colorScheme.surfaceContainerHigh,
-                        shape = Shapes.large
-                    )
-                    .fillMaxWidth()
+                    .fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
 
-                TableRow(
+                CustomTextField(
                     label = "Amount",
-                    detailContent = {
-                        UnstyledTextField(
-                            value = state.amount,
-                            onValueChange = addViewModel::setAmount,
-                            modifier = Modifier.fillMaxWidth(),
-                            placeholder = { Text("0.00") },
-                            arrangement = Arrangement.End,
-                            maxLines = 1,
-                            textStyle = TextStyle(
-                                textAlign = TextAlign.Right,
-                            ),
-                            keyboardOptions = KeyboardOptions(
-                                keyboardType = KeyboardType.Decimal,
-                                imeAction = ImeAction.Done
-                            )
-                        )
-                    }
+                    value = state.amount,
+                    onValueChange = addViewModel::setAmount,
+                    placeholder = { Text("0.00") },
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Decimal,
+                        imeAction = ImeAction.Done
+                    )
                 )
 
-                HorizontalDivider(
-                    color = MaterialTheme.colorScheme.outlineVariant,
-                    thickness = 1.dp,
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                )
-
-                TableRow(
+                CustomTextField(
                     label = "Recurrence",
-                    detailContent = {
+                    content = {
                         Box(
-                            modifier = Modifier.fillMaxWidth(),
-                            contentAlignment = Alignment.CenterEnd
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.CenterStart
                         ) {
                             TextButton(
                                 onClick = { recurrenceMenuOpened = !recurrenceMenuOpened },
+                                modifier = Modifier.fillMaxSize(),
                                 shape = Shapes.large,
                                 colors = ButtonDefaults.textButtonColors(
                                     contentColor = MaterialTheme.colorScheme.onSurface
                                 ),
+                                contentPadding = PaddingValues(horizontal = 16.dp)
                             ) {
                                 Row(
-                                    verticalAlignment = Alignment.CenterVertically
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
                                     Text(
                                         text = state.recurrence.name,
                                         style = MaterialTheme.typography.bodyLarge,
                                     )
-                                    Spacer(modifier = Modifier.width(8.dp))
                                     Icon(
                                         painter = painterResource(R.drawable.ic_chevron_up_and_down),
                                         contentDescription = "Select recurrence",
-                                        modifier = Modifier.size(16.dp)
+                                        modifier = Modifier.size(16.dp),
+                                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                                     )
                                 }
                             }
@@ -224,44 +204,42 @@ fun Add(
                                 addViewModel.setRecurrence(selectedRecurrence)
                                 recurrenceMenuOpened = false
                             },
-                            offset = DpOffset((-140).dp, 40.dp)
+                            offset = DpOffset(16.dp, 4.dp)
                         )
                     }
                 )
 
-                HorizontalDivider(
-                    color = MaterialTheme.colorScheme.outlineVariant,
-                    thickness = 1.dp,
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                )
-
                 // Date field
-                TableRow(label = "Date", detailContent = {
+                CustomTextField(label = "Date", content = {
                     Box(
-                        modifier = Modifier.fillMaxWidth(),
-                        contentAlignment = Alignment.CenterEnd
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.CenterStart
                     ) {
                         TextButton(
                             onClick = {
                                 showDatePicker = true
                             },
+                            modifier = Modifier.fillMaxSize(),
                             shape = Shapes.large,
                             colors = ButtonDefaults.textButtonColors(
                                 contentColor = MaterialTheme.colorScheme.onSurface
-                            )
+                            ),
+                            contentPadding = PaddingValues(horizontal = 16.dp)
                         ) {
                             Row(
-                                verticalAlignment = Alignment.CenterVertically
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Text(
                                     text = convertMillisToLocalizedDate(selectedDate),
                                     style = MaterialTheme.typography.bodyLarge
                                 )
-                                Spacer(modifier = Modifier.width(8.dp))
                                 Icon(
                                     painter = painterResource(R.drawable.callendar),
                                     contentDescription = "Select date",
-                                    modifier = Modifier.size(16.dp)
+                                    modifier = Modifier.size(18.dp),
+                                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                                 )
                             }
                         }
@@ -280,49 +258,31 @@ fun Add(
 
                 })
 
-                HorizontalDivider(
-                    color = MaterialTheme.colorScheme.outlineVariant,
-                    thickness = 1.dp,
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                )
-
-                TableRow(
+                CustomTextField(
                     label = "Note",
-                    detailContent = {
-                        UnstyledTextField(
-                            value = state.note,
-                            onValueChange = addViewModel::setNote,
-                            placeholder = { Text("Leave some notes") },
-                            arrangement = Arrangement.End,
-                            modifier = Modifier.fillMaxWidth(),
-                            textStyle = TextStyle(
-                                textAlign = TextAlign.Right,
-                            ),
-                        )
-                    }
+                    value = state.note,
+                    onValueChange = addViewModel::setNote,
+                    placeholder = { Text("Leave some notes") }
                 )
 
-                HorizontalDivider(
-                    color = MaterialTheme.colorScheme.outlineVariant,
-                    thickness = 1.dp,
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                )
-
-                TableRow(
+                CustomTextField(
                     label = "Category",
-                    detailContent = {
+                    content = {
                         Box(
-                            modifier = Modifier.fillMaxWidth(),
-                            contentAlignment = Alignment.CenterEnd
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.CenterStart
                         ) {
                             TextButton(
                                 onClick = { categoryMenuOpened = !categoryMenuOpened },
+                                modifier = Modifier.fillMaxSize(),
                                 shape = Shapes.large,
                                 colors = ButtonDefaults.textButtonColors(
                                     contentColor = MaterialTheme.colorScheme.onSurface
-                                )
+                                ),
+                                contentPadding = PaddingValues(horizontal = 16.dp)
                             ) {
                                 Row(
+                                    modifier = Modifier.fillMaxWidth(),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     // mostra a bolinha de cor apenas se houver categoria selecionada
@@ -331,24 +291,22 @@ fun Add(
                                             ?: categoryColors[selectedName] ?: Color.Gray
 
                                         Surface(
-                                            modifier = Modifier
-                                                .size(10.dp)
-                                                .padding(end = 4.dp),
+                                            modifier = Modifier.size(12.dp),
                                             shape = CircleShape,
                                             color = selectedColor
                                         ) {}
-                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Spacer(modifier = Modifier.width(12.dp))
                                     }
-                                    Spacer(modifier = Modifier.width(4.dp))
                                     Text(
                                         text = state.category ?: "Select a category",
-                                        style = MaterialTheme.typography.bodyLarge
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        modifier = Modifier.weight(1f)
                                     )
-                                    Spacer(modifier = Modifier.width(8.dp))
                                     Icon(
                                         painter = painterResource(R.drawable.ic_chevron_up_and_down),
                                         contentDescription = "Select category",
-                                        modifier = Modifier.size(16.dp)
+                                        modifier = Modifier.size(16.dp),
+                                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                                     )
                                 }
                             }
@@ -369,7 +327,7 @@ fun Add(
                                 navController.navigate(CategoriesRoute)
                                 categoryMenuOpened = false
                             },
-                            offset = DpOffset((-140).dp, 40.dp)
+                            offset = DpOffset(16.dp, 4.dp)
                         )
                     }
                 )

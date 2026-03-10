@@ -40,16 +40,12 @@ class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(
-                Color.BLACK,
-            )
-        )
+        enableEdgeToEdge()
         setContent {
-            CashFlowTheme(darkTheme = true) {
+            CashFlowTheme {
                 val navController = rememberNavController()
                 val navBackStackEntry by navController.currentBackStackEntryAsState()
-                val currentDestination = navBackStackEntry?.destination
+                navBackStackEntry?.destination
 
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),

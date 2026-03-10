@@ -53,8 +53,6 @@ import io.alexsander.cashflow.models.Recurrence.MONTHLY
 import io.alexsander.cashflow.models.Recurrence.WEEKLY
 import io.alexsander.cashflow.models.Recurrence.YEARLY
 import io.alexsander.cashflow.ui.theme.CashFlowTheme
-import io.alexsander.cashflow.ui.theme.FillTertiary
-import io.alexsander.cashflow.ui.theme.SystemGray04
 import io.alexsander.cashflow.utils.formatLocalizedAmount
 import io.alexsander.cashflow.utils.getCurrencySymbol
 
@@ -97,7 +95,7 @@ fun Expense(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
                         .background(
-                            color = SystemGray04,
+                            color = MaterialTheme.colorScheme.surfaceVariant,
                             shape = RoundedCornerShape(6.dp)
                         )
                         .clip(RoundedCornerShape(6.dp))
