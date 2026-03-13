@@ -84,6 +84,7 @@ import io.alexsander.cashflow.components.ModernBackButton
 import io.alexsander.cashflow.components.ModernLargeTopAppBar
 import io.alexsander.cashflow.components.UnstyledTextField
 import io.alexsander.cashflow.models.Category
+import io.alexsander.cashflow.ui.theme.CashFlowTheme
 import io.alexsander.cashflow.ui.theme.Shapes
 import io.alexsander.cashflow.viewmodels.CategoriesViewModel
 
@@ -208,9 +209,17 @@ fun Categories(
                                                     modifier = Modifier
                                                         .fillMaxSize()
                                                         .clip(
-                                                            if (index == 0 && uiState.categories.size == 1) RoundedCornerShape(20.dp)
-                                                            else if (index == 0) RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
-                                                            else if (index == uiState.categories.lastIndex) RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp)
+                                                            if (index == 0 && uiState.categories.size == 1) RoundedCornerShape(
+                                                                20.dp
+                                                            )
+                                                            else if (index == 0) RoundedCornerShape(
+                                                                topStart = 20.dp,
+                                                                topEnd = 20.dp
+                                                            )
+                                                            else if (index == uiState.categories.lastIndex) RoundedCornerShape(
+                                                                bottomStart = 20.dp,
+                                                                bottomEnd = 20.dp
+                                                            )
                                                             else RoundedCornerShape(0.dp)
                                                         )
                                                         .background(color)
@@ -231,7 +240,10 @@ fun Categories(
                                                     modifier = Modifier
                                                         .fillMaxWidth()
                                                         .background(MaterialTheme.colorScheme.surfaceContainer)
-                                                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                                                        .padding(
+                                                            horizontal = 16.dp,
+                                                            vertical = 12.dp
+                                                        )
                                                 ) {
                                                     Surface(
                                                         color = category.color.copy(alpha = 0.15f),
@@ -240,7 +252,8 @@ fun Categories(
                                                     ) {
                                                         Box(contentAlignment = Alignment.Center) {
                                                             Text(
-                                                                text = category.name.firstOrNull()?.toString()?.uppercase() ?: "",
+                                                                text = category.name.firstOrNull()
+                                                                    ?.toString()?.uppercase() ?: "",
                                                                 style = MaterialTheme.typography.titleMedium.copy(
                                                                     fontWeight = FontWeight.Bold,
                                                                     color = category.color
@@ -267,7 +280,9 @@ fun Categories(
                                                             .fillMaxWidth()
                                                             .padding(start = 72.dp),
                                                         thickness = 0.5.dp,
-                                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                                                        color = MaterialTheme.colorScheme.outlineVariant.copy(
+                                                            alpha = 0.4f
+                                                        )
                                                     )
                                                 }
                                             }
@@ -371,111 +386,111 @@ fun Categories(
                 }
 
                 // Campo de entrada flutuante na parte inferior
-                                Surface(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 20.dp)
-                                        .padding(bottom = 24.dp),
-                                    shape = RoundedCornerShape(24.dp),
-                                    color = MaterialTheme.colorScheme.surface,
-                                    tonalElevation = 8.dp,
-                                    shadowElevation = 8.dp,
-                                    border = BorderStroke(
-                                        1.dp,
-                                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
-                                    )
-                                ) {
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(8.dp),
-                                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp)
+                        .padding(bottom = 24.dp),
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    tonalElevation = 8.dp,
+                    shadowElevation = 8.dp,
+                    border = BorderStroke(
+                        1.dp,
+                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+                    )
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Surface(
+                            onClick = viewModel::showColorPicker,
+                            shape = CircleShape,
+                            modifier = Modifier.size(40.dp),
+                            color = uiState.newCategoryColor,
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    painter = painterResource(id = R.drawable.ic_chevron_up_and_down),
+                                    contentDescription = "Choose color",
+                                    modifier = Modifier.size(16.dp),
+                                    tint = if (uiState.newCategoryColor.luminance() > 0.5f) Color.Black else Color.White
+                                )
+                            }
+                        }
+
+                        UnstyledTextField(
+                            value = uiState.newCategoryName,
+                            onValueChange = viewModel::setNewCategoryName,
+                            placeholder = {
+                                Text(
+                                    "New category...",
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                                )
+                            },
+                            modifier = Modifier.weight(1f),
+                            maxLines = 1,
+                            singleLine = true,
+                            trailingIcon = {
+                                if (uiState.newCategoryName.isNotEmpty()) {
+                                    IconButton(
+                                        onClick = { viewModel.setNewCategoryName("") }
                                     ) {
-                                        Surface(
-                                            onClick = viewModel::showColorPicker,
-                                            shape = CircleShape,
-                                            modifier = Modifier.size(40.dp),
-                                            color = uiState.newCategoryColor,
-                                        ) {
-                                            Box(contentAlignment = Alignment.Center) {
-                                                Icon(
-                                                    painter = painterResource(id = R.drawable.ic_chevron_up_and_down),
-                                                    contentDescription = "Choose color",
-                                                    modifier = Modifier.size(16.dp),
-                                                    tint = if (uiState.newCategoryColor.luminance() > 0.5f) Color.Black else Color.White
-                                                )
-                                            }
-                                        }
-
-                                        UnstyledTextField(
-                                            value = uiState.newCategoryName,
-                                            onValueChange = viewModel::setNewCategoryName,
-                                            placeholder = {
-                                                Text(
-                                                    "New category...",
-                                                    style = MaterialTheme.typography.bodyLarge,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                                                )
-                                            },
-                                            modifier = Modifier.weight(1f),
-                                            maxLines = 1,
-                                            singleLine = true,
-                                            trailingIcon = {
-                                                if (uiState.newCategoryName.isNotEmpty()) {
-                                                    IconButton(
-                                                        onClick = { viewModel.setNewCategoryName("") }
-                                                    ) {
-                                                        Icon(
-                                                            imageVector = Icons.Default.Close,
-                                                            contentDescription = "Clear",
-                                                            modifier = Modifier.size(18.dp)
-                                                        )
-                                                    }
-                                                }
-                                            },
-                                            keyboardActions = KeyboardActions(
-                                                onDone = {
-                                                    if (uiState.newCategoryName.isNotBlank()) {
-                                                        viewModel.createNewCategory()
-                                                    }
-                                                }
-                                            ),
-                                            keyboardOptions = KeyboardOptions(
-                                                autoCorrectEnabled = true,
-                                                capitalization = KeyboardCapitalization.Words
-                                            )
+                                        Icon(
+                                            imageVector = Icons.Default.Close,
+                                            contentDescription = "Clear",
+                                            modifier = Modifier.size(18.dp)
                                         )
-
-                                        IconButton(
-                                            onClick = {
-                                                if (uiState.newCategoryName.isNotBlank()) {
-                                                    viewModel.createNewCategory()
-                                                }
-                                            },
-                                            enabled = uiState.newCategoryName.isNotBlank(),
-                                            modifier = Modifier
-                                                .size(40.dp)
-                                                .background(
-                                                    color = if (uiState.newCategoryName.isNotBlank())
-                                                        MaterialTheme.colorScheme.primary
-                                                    else
-                                                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                                                    shape = CircleShape
-                                                ),
-                                        ) {
-                                            Icon(
-                                                painterResource(R.drawable.ic_send),
-                                                contentDescription = "Add",
-                                                modifier = Modifier.size(20.dp),
-                                                tint = if (uiState.newCategoryName.isNotBlank())
-                                                    MaterialTheme.colorScheme.onPrimary
-                                                else
-                                                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                                            )
-                                        }
                                     }
                                 }
+                            },
+                            keyboardActions = KeyboardActions(
+                                onDone = {
+                                    if (uiState.newCategoryName.isNotBlank()) {
+                                        viewModel.createNewCategory()
+                                    }
+                                }
+                            ),
+                            keyboardOptions = KeyboardOptions(
+                                autoCorrectEnabled = true,
+                                capitalization = KeyboardCapitalization.Words
+                            )
+                        )
+
+                        IconButton(
+                            onClick = {
+                                if (uiState.newCategoryName.isNotBlank()) {
+                                    viewModel.createNewCategory()
+                                }
+                            },
+                            enabled = uiState.newCategoryName.isNotBlank(),
+                            modifier = Modifier
+                                .size(40.dp)
+                                .background(
+                                    color = if (uiState.newCategoryName.isNotBlank())
+                                        MaterialTheme.colorScheme.primary
+                                    else
+                                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                                    shape = CircleShape
+                                ),
+                        ) {
+                            Icon(
+                                painterResource(R.drawable.ic_send),
+                                contentDescription = "Add",
+                                modifier = Modifier.size(20.dp),
+                                tint = if (uiState.newCategoryName.isNotBlank())
+                                    MaterialTheme.colorScheme.onPrimary
+                                else
+                                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                            )
+                        }
+                    }
+                }
             }
         }
     )
