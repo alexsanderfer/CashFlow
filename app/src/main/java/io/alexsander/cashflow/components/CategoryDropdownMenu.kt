@@ -24,11 +24,13 @@ fun CategoryDropdownMenu(
     onAddNewCategory: () -> Unit,
     offset: DpOffset = DpOffset(0.dp, 4.dp),
 ) {
+    val addNewCategoryLabel = "Add New Category"
+
     // Map Category objects to names and colors expected by GlassmorphismDropdownMenu
     val itemNames = if (items.isEmpty()) {
-        listOf("No categories", "Add New Category")
+        listOf("No categories", addNewCategoryLabel)
     } else {
-        items.map { it.name } + "Add New Category"
+        items.map { it.name } + addNewCategoryLabel
     }
 
     val colors = if (items.isEmpty()) {
@@ -44,7 +46,7 @@ fun CategoryDropdownMenu(
         itemColors = colors,
         selectedItem = selectedItem,
         onItemSelected = { selectedName ->
-            if (selectedName == "add new category") {
+            if (selectedName == addNewCategoryLabel) {
                 onAddNewCategory()
                 return@GlassmorphismDropdownMenu
             }
@@ -59,5 +61,3 @@ fun CategoryDropdownMenu(
         offset = offset,
     )
 }
-
-
