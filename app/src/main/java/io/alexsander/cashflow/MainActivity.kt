@@ -22,10 +22,14 @@ import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import io.alexsander.cashflow.navigation.AddRoute
-import io.alexsander.cashflow.navigation.AppNavigation
-import io.alexsander.cashflow.navigation.CategoriesRoute
-import io.alexsander.cashflow.ui.theme.CashFlowTheme
+import io.alexsander.cashflow.data.repository.CategoryRepositoryImpl
+import io.alexsander.cashflow.data.repository.TransactionRepositoryImpl
+import io.alexsander.cashflow.domain.usecase.*
+import io.alexsander.cashflow.presentation.navigation.AddRoute
+import io.alexsander.cashflow.presentation.navigation.AppNavigation
+import io.alexsander.cashflow.presentation.navigation.CategoriesRoute
+import io.alexsander.cashflow.presentation.ui.theme.CashFlowTheme
+import io.alexsander.cashflow.presentation.viewmodel.ViewModelFactory
 
 private fun NavDestination?.shouldShowBottomBar(): Boolean {
     return when {
@@ -37,21 +41,43 @@ private fun NavDestination?.shouldShowBottomBar(): Boolean {
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 class MainActivity : ComponentActivity() {
+    private lateinit var viewModelFactory: ViewModelFactory
+
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        
+        // Initialize Repositories
+        val transactionRepository = TransactionRepositoryImpl()
+        val categoryRepository = CategoryRepositoryImpl()
+        
+        // Initialize Use Cases
+        val getExpensesUseCase = GetExpensesUseCase(transactionRepository)
+        val getIncomesUseCase = GetIncomesUseCase(transactionRepository)
+        val addExpenseUseCase = AddExpenseUseCase(transactionRepository)
+        val addIncomeUseCase = AddIncomeUseCase(transactionRepository)
+        val getCategoriesUseCase = GetCategoriesUseCase(categoryRepository)
+        val addCategoryUseCase = AddCategoryUseCase(categoryRepository)
+        val deleteCategoryUseCase = DeleteCategoryUseCase(categoryRepository)
+        
+        // Initialize ViewModelFactory
+        viewModelFactory = ViewModelFactory(
+            getExpensesUseCase,
+            getIncomesUseCase,
+            addExpenseUseCase,
+            addIncomeUseCase,
+            getCategoriesUseCase,
+            addCategoryUseCase,
+            deleteCategoryUseCase
+        )
+
         enableEdgeToEdge()
         setContent {
             CashFlowTheme {
-                val navController = rememberNavController()
-                val navBackStackEntry by navController.currentBackStackEntryAsState()
-                navBackStackEntry?.destination
-
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
-                ) { innerPadding ->
-                    // O AppNavigation já deve lidar com o padding internamente
-                    AppNavigation()
+                ) {
+                    AppNavigation(viewModelFactory = viewModelFactory)
                 }
             }
         }

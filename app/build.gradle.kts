@@ -86,6 +86,8 @@ dependencies {
     ksp(libs.google.dagger.compiler)
     annotationProcessor(libs.google.dagger.compiler)
 
+    implementation(libs.charty)
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
