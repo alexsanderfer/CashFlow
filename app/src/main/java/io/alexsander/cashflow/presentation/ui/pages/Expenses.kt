@@ -145,7 +145,7 @@ fun Expense(
                         .padding(end = 2.dp)
                 )
                 Text(
-                    text = state.grandTotal.formatLocalizedAmount(),
+                    text = state.sumTotal.formatLocalizedAmount(),
                     style = MaterialTheme.typography.bodyLarge,
                     fontSize = 26.sp,
                     fontWeight = FontWeight.SemiBold

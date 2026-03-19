@@ -107,7 +107,7 @@ fun MainAppContainer(
     ) { paddingValues ->
         NavHost(
             navController = bottomNavController,
-            startDestination = ReportsRoute,
+            startDestination = ExpensesRoute,
             modifier = Modifier.fillMaxSize()
         ) {
             composable<ExpensesRoute> {

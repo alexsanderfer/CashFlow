@@ -6,10 +6,13 @@
 
 package io.alexsander.cashflow.presentation.ui.pages
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -33,7 +36,9 @@ import io.alexsander.cashflow.domain.model.Recurrence.DAILY
 import io.alexsander.cashflow.domain.model.Recurrence.MONTHLY
 import io.alexsander.cashflow.domain.model.Recurrence.WEEKLY
 import io.alexsander.cashflow.domain.model.Recurrence.YEARLY
+import io.alexsander.cashflow.presentation.ui.components.charts.MonthlyChart
 import io.alexsander.cashflow.presentation.ui.theme.CashFlowTheme
+import io.alexsander.cashflow.presentation.viewmodel.CustomDialogViewModel
 import io.alexsander.cashflow.utils.formatLocalizedAmount
 import io.alexsander.cashflow.utils.getCurrencySymbol
 import io.alexsander.cashflow.presentation.viewmodel.ExpensesViewModel
@@ -47,7 +52,7 @@ fun Reports(
     navController: NavController,
     expensesViewModel: ExpensesViewModel = viewModel(),
 ) {
-    val recurrences = listOf(DAILY, WEEKLY, MONTHLY, YEARLY)
+    val recurrences = listOf(WEEKLY, MONTHLY, YEARLY)
     val expensesState by expensesViewModel.uiState.collectAsState()
     var recurrenceModalOpened by remember { mutableStateOf(false) }
 
@@ -72,6 +77,35 @@ fun Reports(
         topBar = {
             ModernLargeTopAppBar(
                 title = stringResource(R.string.reports),
+                actions = {
+                    // Filter by week, month, year
+                    // Apply customModal
+                    IconButton(
+                        onClick = { },
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.FilterList,
+                            contentDescription = "Filter by week, month, year",
+                            modifier = Modifier.clickable(
+                                onClick = {
+                                    recurrenceModalOpened = true
+                                }
+                            )
+                        )
+
+                        FilterDropdownMenu(
+                            expanded = recurrenceModalOpened,
+                            onDismissRequest = { recurrenceModalOpened = false },
+                            items = recurrences.map { it.target },
+                            selectedItem = expensesState.recurrence.target,
+                            onItemClick = { recurrence ->
+                                expensesViewModel.setRecurrence(recurrence)
+                                recurrenceModalOpened = false
+                            },
+                            offset = DpOffset(0.dp, 40.dp)
+                        )
+                    }
+                }
             )
         }
     ) { innerPadding ->
@@ -124,7 +158,11 @@ fun Reports(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            WeeklyChart(expenses = expensesState.expenses)
+            if (expensesState.recurrence == MONTHLY) {
+                MonthlyChart(expenses = expensesState.expenses)
+            } else {
+                WeeklyChart(expenses = expensesState.expenses)
+            }
 
             ExpensesList(
                 expenses = expensesState.expenses,

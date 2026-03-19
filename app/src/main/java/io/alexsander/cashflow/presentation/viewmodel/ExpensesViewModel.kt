@@ -15,7 +15,6 @@ import kotlinx.coroutines.launch
 data class ExpensesState(
     val recurrence: Recurrence = Recurrence.DAILY,
     val sumTotal: Double = 0.0,
-    val grandTotal: Double = 0.0,
     val expenses: List<Expense> = emptyList()
 )
 

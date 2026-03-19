@@ -71,3 +71,22 @@ fun List<Expense>.groupByDayInWeek(): Map<String, DayExpenses> {
 
     return dataMap.toSortedMap(compareByDescending { it })
 }
+
+fun List<Expense>.groupByMonth(): Map<String, DayExpenses> {
+    val dataMap: MutableMap<String, DayExpenses> = mutableMapOf()
+
+    this.forEach { expense ->
+        val month = expense.date.month.name
+
+        if (dataMap[month] == null) {
+            dataMap[month] = DayExpenses(expenses = mutableListOf(), total = 0.0)
+        }
+
+        dataMap[month]!!.expenses.add(expense)
+        dataMap[month] = dataMap[month]!!.copy(
+            total = dataMap[month]!!.total + expense.amount
+        )
+    }
+
+    return dataMap
+}
