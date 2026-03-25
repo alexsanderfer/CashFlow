@@ -53,6 +53,7 @@ class MainActivity : ComponentActivity() {
         
         // Initialize Use Cases
         val getExpensesUseCase = GetExpensesUseCase(transactionRepository)
+        val getAllExpensesUseCase = GetAllExpensesUseCase(transactionRepository)
         val getIncomesUseCase = GetIncomesUseCase(transactionRepository)
         val addExpenseUseCase = AddExpenseUseCase(transactionRepository)
         val addIncomeUseCase = AddIncomeUseCase(transactionRepository)
@@ -63,6 +64,7 @@ class MainActivity : ComponentActivity() {
         // Initialize ViewModelFactory
         viewModelFactory = ViewModelFactory(
             getExpensesUseCase,
+            getAllExpensesUseCase,
             getIncomesUseCase,
             addExpenseUseCase,
             addIncomeUseCase,

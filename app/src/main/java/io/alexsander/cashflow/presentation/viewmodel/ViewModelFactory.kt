@@ -11,13 +11,14 @@ import androidx.lifecycle.ViewModelProvider
 import io.alexsander.cashflow.domain.usecase.*
 
 class ViewModelFactory(
-    private val getExpensesUseCase: GetExpensesUseCase,
-    private val getIncomesUseCase: GetIncomesUseCase,
-    private val addExpenseUseCase: AddExpenseUseCase,
-    private val addIncomeUseCase: AddIncomeUseCase,
-    private val getCategoriesUseCase: GetCategoriesUseCase,
-    private val addCategoryUseCase: AddCategoryUseCase,
-    private val deleteCategoryUseCase: DeleteCategoryUseCase
+    val getExpensesUseCase: GetExpensesUseCase,
+    val getAllExpensesUseCase: GetAllExpensesUseCase,
+    val getIncomesUseCase: GetIncomesUseCase,
+    val addExpenseUseCase: AddExpenseUseCase,
+    val addIncomeUseCase: AddIncomeUseCase,
+    val getCategoriesUseCase: GetCategoriesUseCase,
+    val addCategoryUseCase: AddCategoryUseCase,
+    val deleteCategoryUseCase: DeleteCategoryUseCase
 ) : ViewModelProvider.Factory {
 
     @Suppress("UNCHECKED_CAST")
@@ -25,6 +26,12 @@ class ViewModelFactory(
         return when {
             modelClass.isAssignableFrom(ExpensesViewModel::class.java) -> {
                 ExpensesViewModel(getExpensesUseCase) as T
+            }
+            modelClass.isAssignableFrom(ReportsViewModel::class.java) -> {
+                ReportsViewModel() as T
+            }
+            modelClass.isAssignableFrom(ReportPageViewModel::class.java) -> {
+                throw IllegalArgumentException("ReportPageViewModel requires page and recurrence")
             }
             modelClass.isAssignableFrom(CategoriesViewModel::class.java) -> {
                 CategoriesViewModel(

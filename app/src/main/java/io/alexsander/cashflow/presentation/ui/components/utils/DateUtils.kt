@@ -36,3 +36,33 @@ fun LocalDateTime.getEffectiveDate(): LocalDate {
         this.toLocalDate()
     }
 }
+
+data class DateRange(val start: LocalDate, val end: LocalDate, val daysInRange: Int)
+
+fun calculateDateRange(recurrence: io.alexsander.cashflow.domain.model.Recurrence, page: Int): DateRange {
+    val today = LocalDate.now()
+    return when (recurrence) {
+        io.alexsander.cashflow.domain.model.Recurrence.DAILY -> {
+            val date = today.minusDays(page.toLong())
+            DateRange(date, date, 1)
+        }
+        io.alexsander.cashflow.domain.model.Recurrence.WEEKLY -> {
+            val start = today.minusDays(page.toLong() * 7 + 6)
+            val end = today.minusDays(page.toLong() * 7)
+            DateRange(start, end, 7)
+        }
+        io.alexsander.cashflow.domain.model.Recurrence.MONTHLY -> {
+            val start = today.minusMonths(page.toLong()).withDayOfMonth(1)
+            val end = today.minusMonths(page.toLong()).withDayOfMonth(today.minusMonths(page.toLong()).lengthOfMonth())
+            val days = java.time.temporal.ChronoUnit.DAYS.between(start, end).toInt() + 1
+            DateRange(start, end, days)
+        }
+        io.alexsander.cashflow.domain.model.Recurrence.YEARLY -> {
+            val start = today.minusYears(page.toLong()).withDayOfYear(1)
+            val end = today.minusYears(page.toLong()).withDayOfYear(today.minusYears(page.toLong()).lengthOfYear())
+            val days = java.time.temporal.ChronoUnit.DAYS.between(start, end).toInt() + 1
+            DateRange(start, end, days)
+        }
+        else -> DateRange(today, today, 1)
+    }
+}
