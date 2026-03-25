@@ -6,6 +6,7 @@
 
 package io.alexsander.cashflow.presentation.ui.pages
 
+import GlassmorphismDropdownMenu
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -34,6 +35,7 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import io.alexsander.cashflow.R
 import io.alexsander.cashflow.presentation.ui.components.*
+import androidx.compose.ui.graphics.Color
 import io.alexsander.cashflow.presentation.ui.components.charts.WeeklyChart
 import io.alexsander.cashflow.presentation.ui.components.expenseList.ExpensesList
 import io.alexsander.cashflow.domain.model.Recurrence
@@ -80,13 +82,15 @@ fun Reports(
                             contentDescription = "Filter by week, month, year",
                         )
 
-                        RecurrenceDropdownMenu(
+                        GlassmorphismDropdownMenu(
                             expanded = reportsState.recurrenceMenuOpened,
                             onDismissRequest = { reportsViewModel.closeRecurrenceMenu() },
-                            items = recurrences.map { it.target },
-                            selectedItem = reportsState.recurrence.target,
-                            onItemClick = { recurrence ->
-                                reportsViewModel.setRecurrence(recurrence)
+                            items = recurrences.map { it.genericTarget },
+                            selectedItem = reportsState.recurrence.genericTarget,
+                            onItemSelected = { selectedName ->
+                                recurrences.find { it.genericTarget == selectedName }?.let {
+                                    reportsViewModel.setRecurrence(it)
+                                }
                                 reportsViewModel.closeRecurrenceMenu()
                             },
                             offset = DpOffset(0.dp, 40.dp)

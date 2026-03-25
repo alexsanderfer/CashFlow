@@ -6,12 +6,12 @@
 
 package io.alexsander.cashflow.domain.model
 
-sealed class Recurrence(val name: String, val target: String) {
-    object NONE : Recurrence("None", "None")
-    object DAILY : Recurrence("Daily", "Today")
-    object WEEKLY : Recurrence("Weekly", "This week")
-    object MONTHLY : Recurrence("Monthly", "This month")
-    object YEARLY : Recurrence("Yearly", "This year")
+sealed class Recurrence(val name: String, val target: String, val genericTarget: String) {
+    object NONE : Recurrence("None", "None", "None")
+    object DAILY : Recurrence("Daily", "Today", "Daily")
+    object WEEKLY : Recurrence("Weekly", "This week", "Weekly")
+    object MONTHLY : Recurrence("Monthly", "This month", "Monthly")
+    object YEARLY : Recurrence("Yearly", "This year", "Yearly")
 }
 
 fun String.toRecurrence(): Recurrence {
