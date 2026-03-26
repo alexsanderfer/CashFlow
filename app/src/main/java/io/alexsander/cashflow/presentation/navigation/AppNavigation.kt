@@ -121,7 +121,6 @@ fun MainAppContainer(
             }
             composable<ReportsRoute> {
                 Reports(
-                    navController = rootNavController,
                     reportsViewModel = viewModel(factory = viewModelFactory),
                     viewModelFactory = viewModelFactory
                 )

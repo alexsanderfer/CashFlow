@@ -7,67 +7,106 @@
 package io.alexsander.cashflow.presentation.ui.pages
 
 import GlassmorphismDropdownMenu
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FilterList
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
 import io.alexsander.cashflow.R
-import io.alexsander.cashflow.presentation.ui.components.*
-import androidx.compose.ui.graphics.Color
-import io.alexsander.cashflow.presentation.ui.components.charts.WeeklyChart
-import io.alexsander.cashflow.presentation.ui.components.expenseList.ExpensesList
+import io.alexsander.cashflow.data.datasource.local.mockExpenses
 import io.alexsander.cashflow.domain.model.Recurrence
-import io.alexsander.cashflow.domain.model.Recurrence.DAILY
 import io.alexsander.cashflow.domain.model.Recurrence.MONTHLY
 import io.alexsander.cashflow.domain.model.Recurrence.WEEKLY
 import io.alexsander.cashflow.domain.model.Recurrence.YEARLY
+import io.alexsander.cashflow.presentation.ui.components.ModernLargeTopAppBar
 import io.alexsander.cashflow.presentation.ui.components.charts.MonthlyChart
+import io.alexsander.cashflow.presentation.ui.components.charts.WeeklyChart
+import io.alexsander.cashflow.presentation.ui.components.expenseList.ExpensesList
 import io.alexsander.cashflow.presentation.ui.theme.CashFlowTheme
-import io.alexsander.cashflow.presentation.viewmodel.CustomDialogViewModel
-import io.alexsander.cashflow.utils.formatLocalizedAmount
-import io.alexsander.cashflow.utils.getCurrencySymbol
-import io.alexsander.cashflow.presentation.viewmodel.ExpensesViewModel
 import io.alexsander.cashflow.presentation.viewmodel.ReportPageViewModel
+import io.alexsander.cashflow.presentation.viewmodel.ReportsState
 import io.alexsander.cashflow.presentation.viewmodel.ReportsViewModel
 import io.alexsander.cashflow.presentation.viewmodel.ViewModelFactory
-import java.time.LocalDate
+import io.alexsander.cashflow.utils.formatLocalizedAmount
+import io.alexsander.cashflow.utils.getCurrencySymbol
+import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 @ExperimentalMaterial3Api
 @Composable
 fun Reports(
-    modifier: Modifier = Modifier,
-    navController: NavController,
     reportsViewModel: ReportsViewModel,
     viewModelFactory: ViewModelFactory
 ) {
-    val recurrences = listOf(WEEKLY, MONTHLY, YEARLY)
     val reportsState by reportsViewModel.uiState.collectAsState()
-    val pagerState = rememberPagerState(pageCount = { 52 }) // Example: 52 weeks
 
-    val currencySymbol = getCurrencySymbol()
+    Reports(
+        reportsState = reportsState,
+        onOpenRecurrenceMenu = { reportsViewModel.openRecurrenceMenu() },
+        onCloseRecurrenceMenu = { reportsViewModel.closeRecurrenceMenu() },
+        onRecurrenceSelected = { reportsViewModel.setRecurrence(it) },
+        pageContent = { page ->
+            val reportPageViewModel: ReportPageViewModel = viewModel(
+                key = "${reportsState.recurrence.name}_$page",
+                factory = object : ViewModelProvider.Factory {
+                    @Suppress("UNCHECKED_CAST")
+                    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                        return ReportPageViewModel(
+                            page = page,
+                            recurrence = reportsState.recurrence,
+                            getAllExpensesUseCase = viewModelFactory.getAllExpensesUseCase
+                        ) as T
+                    }
+                }
+            )
+            val pageState by reportPageViewModel.uiState.collectAsState()
+
+            ReportPage(
+                state = pageState,
+                recurrence = reportsState.recurrence,
+                currencySymbol = getCurrencySymbol()
+            )
+        }
+    )
+}
+
+@ExperimentalMaterial3Api
+@Composable
+fun Reports(
+    reportsState: ReportsState,
+    onOpenRecurrenceMenu: () -> Unit,
+    onCloseRecurrenceMenu: () -> Unit,
+    onRecurrenceSelected: (Recurrence) -> Unit,
+    pageContent: @Composable (Int) -> Unit
+) {
+    val recurrences = listOf(WEEKLY, MONTHLY, YEARLY)
+    val pagerState = rememberPagerState(pageCount = { 52 }) // Example: 52 weeks
 
     Scaffold(
         topBar = {
@@ -75,7 +114,7 @@ fun Reports(
                 title = stringResource(R.string.reports),
                 actions = {
                     IconButton(
-                        onClick = { reportsViewModel.openRecurrenceMenu() },
+                        onClick = onOpenRecurrenceMenu,
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.FilterList,
@@ -84,14 +123,14 @@ fun Reports(
 
                         GlassmorphismDropdownMenu(
                             expanded = reportsState.recurrenceMenuOpened,
-                            onDismissRequest = { reportsViewModel.closeRecurrenceMenu() },
+                            onDismissRequest = onCloseRecurrenceMenu,
                             items = recurrences.map { it.genericTarget },
                             selectedItem = reportsState.recurrence.genericTarget,
                             onItemSelected = { selectedName ->
                                 recurrences.find { it.genericTarget == selectedName }?.let {
-                                    reportsViewModel.setRecurrence(it)
+                                    onRecurrenceSelected(it)
                                 }
-                                reportsViewModel.closeRecurrenceMenu()
+                                onCloseRecurrenceMenu()
                             },
                             offset = DpOffset(0.dp, 40.dp)
                         )
@@ -107,26 +146,7 @@ fun Reports(
                 .padding(innerPadding),
             reverseLayout = true
         ) { page ->
-            val reportPageViewModel: ReportPageViewModel = viewModel(
-                key = "${reportsState.recurrence.name}_$page",
-                factory = object : ViewModelProvider.Factory {
-                    override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                        return ReportPageViewModel(
-                            page = page,
-                            recurrence = reportsState.recurrence,
-                            getAllExpensesUseCase = viewModelFactory.getAllExpensesUseCase
-                        ) as T
-                    }
-                }
-            )
-
-            val pageState by reportPageViewModel.uiState.collectAsState()
-
-            ReportPage(
-                state = pageState,
-                recurrence = reportsState.recurrence,
-                currencySymbol = currencySymbol
-            )
+            pageContent(page)
         }
     }
 }
@@ -203,5 +223,28 @@ fun ReportPage(
 @Preview(showBackground = true)
 @Composable
 fun ReportsPreview() {
-    // In preview we can't easily provide real factory, but we can mock it if needed
+    CashFlowTheme {
+        Reports(
+            reportsState = ReportsState(
+                recurrence = WEEKLY,
+                recurrenceMenuOpened = false
+            ),
+            onOpenRecurrenceMenu = {},
+            onCloseRecurrenceMenu = {},
+            onRecurrenceSelected = {},
+            pageContent = {
+                ReportPage(
+                    state = io.alexsander.cashflow.presentation.viewmodel.State(
+                        expenses = mockExpenses.take(3),
+                        dateStart = LocalDateTime.now().minusDays(7),
+                        dateEnd = LocalDateTime.now(),
+                        avgPerDay = 10.0,
+                        totalInRange = 70.0
+                    ),
+                    recurrence = WEEKLY,
+                    currencySymbol = "$"
+                )
+            }
+        )
+    }
 }
