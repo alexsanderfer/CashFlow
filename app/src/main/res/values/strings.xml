@@ -34,7 +34,7 @@
     <string name="settings_notifications">Notifications</string>
     <string name="settings_notifications_subtitle">Manage your alerts</string>
     <string name="settings_customization">Customization</string>
-    <string name="settings_customization_subtitle">Themes, colors, language, currency and more… </string>
+    <string name="settings_customization_subtitle">Themes, language, currency and more… </string>
     <string name="settings_support">Support</string>
     <string name="settings_contact">Contact</string>
     <string name="settings_contact_subtitle">Talk to us</string>
@@ -44,4 +44,7 @@
     <string name="settings_about_subtitle">Application information</string>
     <string name="settings_logout_subtitle">End current session</string>
     <string name="settings_version">Version %1$s</string>
+    <string name="settings_delete_data">Erase all data</string>
+    <string name="settings_delete_data_subtitle">This action cannot be undone</string>
+    <string name="settings_delete_data_dialog">This will erase all your data; this action is irreversible. All data is stored locally on your device.</string>
 </resources>

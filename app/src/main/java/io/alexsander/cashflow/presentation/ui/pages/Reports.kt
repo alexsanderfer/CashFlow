@@ -44,11 +44,15 @@ import io.alexsander.cashflow.domain.model.Recurrence
 import io.alexsander.cashflow.domain.model.Recurrence.MONTHLY
 import io.alexsander.cashflow.domain.model.Recurrence.WEEKLY
 import io.alexsander.cashflow.domain.model.Recurrence.YEARLY
+import io.alexsander.cashflow.domain.model.TransactionType
 import io.alexsander.cashflow.presentation.ui.components.ModernLargeTopAppBar
+import io.alexsander.cashflow.presentation.ui.components.ModernTabRow
 import io.alexsander.cashflow.presentation.ui.components.charts.MonthlyChart
 import io.alexsander.cashflow.presentation.ui.components.charts.WeeklyChart
 import io.alexsander.cashflow.presentation.ui.components.expenseList.ExpensesList
+import io.alexsander.cashflow.presentation.ui.components.incomeList.IncomesList
 import io.alexsander.cashflow.presentation.ui.theme.CashFlowTheme
+import io.alexsander.cashflow.presentation.viewmodel.ReportPageState
 import io.alexsander.cashflow.presentation.viewmodel.ReportPageViewModel
 import io.alexsander.cashflow.presentation.viewmodel.ReportsState
 import io.alexsander.cashflow.presentation.viewmodel.ReportsViewModel
@@ -71,16 +75,19 @@ fun Reports(
         onOpenRecurrenceMenu = { reportsViewModel.openRecurrenceMenu() },
         onCloseRecurrenceMenu = { reportsViewModel.closeRecurrenceMenu() },
         onRecurrenceSelected = { reportsViewModel.setRecurrence(it) },
+        onTabSelected = { reportsViewModel.setSelectedTab(it) },
         pageContent = { page ->
             val reportPageViewModel: ReportPageViewModel = viewModel(
-                key = "${reportsState.recurrence.name}_$page",
+                key = "${reportsState.recurrence.name}_${reportsState.selectedTab.name}_$page",
                 factory = object : ViewModelProvider.Factory {
                     @Suppress("UNCHECKED_CAST")
                     override fun <T : ViewModel> create(modelClass: Class<T>): T {
                         return ReportPageViewModel(
                             page = page,
                             recurrence = reportsState.recurrence,
-                            getAllExpensesUseCase = viewModelFactory.getAllExpensesUseCase
+                            transactionType = reportsState.selectedTab,
+                            getAllExpensesUseCase = viewModelFactory.getAllExpensesUseCase,
+                            getAllIncomesUseCase = viewModelFactory.getAllIncomesUseCase
                         ) as T
                     }
                 }
@@ -103,40 +110,51 @@ fun Reports(
     onOpenRecurrenceMenu: () -> Unit,
     onCloseRecurrenceMenu: () -> Unit,
     onRecurrenceSelected: (Recurrence) -> Unit,
+    onTabSelected: (TransactionType) -> Unit,
     pageContent: @Composable (Int) -> Unit
 ) {
     val recurrences = listOf(WEEKLY, MONTHLY, YEARLY)
-    val pagerState = rememberPagerState(pageCount = { 52 }) // Example: 52 weeks
+    val pagerState = rememberPagerState(pageCount = { 52 })
 
     Scaffold(
         topBar = {
-            ModernLargeTopAppBar(
-                title = stringResource(R.string.reports),
-                actions = {
-                    IconButton(
-                        onClick = onOpenRecurrenceMenu,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.FilterList,
-                            contentDescription = "Filter by week, month, year",
-                        )
+            Column {
+                ModernLargeTopAppBar(
+                    title = stringResource(R.string.reports),
+                    actions = {
+                        IconButton(
+                            onClick = onOpenRecurrenceMenu,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.FilterList,
+                                contentDescription = "Filter by week, month, year",
+                            )
 
-                        GlassmorphismDropdownMenu(
-                            expanded = reportsState.recurrenceMenuOpened,
-                            onDismissRequest = onCloseRecurrenceMenu,
-                            items = recurrences.map { it.genericTarget },
-                            selectedItem = reportsState.recurrence.genericTarget,
-                            onItemSelected = { selectedName ->
-                                recurrences.find { it.genericTarget == selectedName }?.let {
-                                    onRecurrenceSelected(it)
-                                }
-                                onCloseRecurrenceMenu()
-                            },
-                            offset = DpOffset(0.dp, 40.dp)
-                        )
+                            GlassmorphismDropdownMenu(
+                                expanded = reportsState.recurrenceMenuOpened,
+                                onDismissRequest = onCloseRecurrenceMenu,
+                                items = recurrences.map { it.genericTarget },
+                                selectedItem = reportsState.recurrence.genericTarget,
+                                onItemSelected = { selectedName ->
+                                    recurrences.find { it.genericTarget == selectedName }?.let {
+                                        onRecurrenceSelected(it)
+                                    }
+                                    onCloseRecurrenceMenu()
+                                },
+                                offset = DpOffset(0.dp, 40.dp)
+                            )
+                        }
                     }
-                }
-            )
+                )
+                ModernTabRow(
+                    tabs = TransactionType.entries,
+                    selectedTab = reportsState.selectedTab,
+                    onTabSelected = onTabSelected,
+                    tabLabel = { type ->
+                        type.name.lowercase().replaceFirstChar { it.uppercase() }
+                    }
+                )
+            }
         }
     ) { innerPadding ->
         HorizontalPager(
@@ -153,7 +171,7 @@ fun Reports(
 
 @Composable
 fun ReportPage(
-    state: io.alexsander.cashflow.presentation.viewmodel.State,
+    state: ReportPageState,
     recurrence: Recurrence,
     currencySymbol: String
 ) {
@@ -204,18 +222,31 @@ fun ReportPage(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        if (state.expenses.isNotEmpty()) {
-            if (recurrence == MONTHLY || recurrence == YEARLY) {
-                MonthlyChart(expenses = state.expenses)
-            } else {
-                WeeklyChart(expenses = state.expenses)
+        if (state.type == TransactionType.EXPENSE) {
+            if (state.expenses.isNotEmpty()) {
+                if (recurrence == MONTHLY || recurrence == YEARLY) {
+                    MonthlyChart(expenses = state.expenses)
+                } else {
+                    WeeklyChart(expenses = state.expenses)
+                }
             }
+            ExpensesList(
+                expenses = state.expenses,
+                recurrence = recurrence
+            )
+        } else {
+            if (state.incomes.isNotEmpty()) {
+                if (recurrence == MONTHLY || recurrence == YEARLY) {
+                    MonthlyChart(incomes = state.incomes)
+                } else {
+                    WeeklyChart(incomes = state.incomes)
+                }
+            }
+            IncomesList(
+                incomes = state.incomes,
+                recurrence = recurrence
+            )
         }
-
-        ExpensesList(
-            expenses = state.expenses,
-            recurrence = recurrence
-        )
     }
 }
 
@@ -227,19 +258,22 @@ fun ReportsPreview() {
         Reports(
             reportsState = ReportsState(
                 recurrence = WEEKLY,
-                recurrenceMenuOpened = false
+                recurrenceMenuOpened = false,
+                selectedTab = TransactionType.EXPENSE
             ),
             onOpenRecurrenceMenu = {},
             onCloseRecurrenceMenu = {},
             onRecurrenceSelected = {},
+            onTabSelected = {},
             pageContent = {
                 ReportPage(
-                    state = io.alexsander.cashflow.presentation.viewmodel.State(
+                    state = ReportPageState(
                         expenses = mockExpenses.take(3),
                         dateStart = LocalDateTime.now().minusDays(7),
                         dateEnd = LocalDateTime.now(),
                         avgPerDay = 10.0,
-                        totalInRange = 70.0
+                        totalInRange = 70.0,
+                        type = TransactionType.EXPENSE
                     ),
                     recurrence = WEEKLY,
                     currencySymbol = "$"

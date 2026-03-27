@@ -1,35 +1,24 @@
 package io.alexsander.cashflow.presentation.ui.pages
 
-import android.content.Context
-import android.content.pm.PackageManager
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.ContactSupport
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Feedback
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.MoreHoriz
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.PrivacyTip
-import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.StarRate
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -40,27 +29,30 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import io.alexsander.cashflow.R
-import io.alexsander.cashflow.presentation.ui.components.ModernBackButton
-import io.alexsander.cashflow.presentation.ui.components.ModernLargeTopAppBar
 import io.alexsander.cashflow.presentation.navigation.CategoriesRoute
-import io.alexsander.cashflow.presentation.navigation.ProfileRoute
+import io.alexsander.cashflow.presentation.ui.components.CustomDialog
+import io.alexsander.cashflow.presentation.ui.components.ModernLargeTopAppBar
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -101,7 +93,30 @@ fun SettingsScreen(navController: NavController) {
             item {
                 AppVersion()
             }
+
+            item {
+                DeveloperMessage()
+            }
         }
+    }
+}
+
+@Composable
+fun DeveloperMessage() {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .fillMaxWidth()
+    ) {
+        Text(
+            text = "Desenvolvido com ❤️",
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            textAlign = TextAlign.Center,
+            fontSize = 10.sp,
+            color = Color.Gray
+        )
     }
 }
 
@@ -187,6 +202,19 @@ fun AccountOptionsUI(onAccountItemClick: () -> Unit, onPremiumClick: () -> Unit)
 
 @Composable
 fun GeneralOptionsUI(navController: NavController) {
+    val coroutineScope = rememberCoroutineScope()
+    var deleteDataConfirmationDialog by remember { mutableStateOf(false) }
+
+
+    val eraseAllData: () -> Unit = {
+        coroutineScope.launch {
+            // TODO: Implement erase all data functionality
+
+            deleteDataConfirmationDialog = false
+        }
+    }
+
+
     Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
         Text(
             text = stringResource(R.string.settings_general),
@@ -208,11 +236,41 @@ fun GeneralOptionsUI(navController: NavController) {
             onClick = {}
         )*/
         // Customizations
-        SettingsItem(
+       /* SettingsItem(
             icon = Icons.Default.MoreHoriz,
             mainText = stringResource(R.string.settings_customization),
             subText = stringResource(R.string.settings_customization_subtitle),
             onClick = {}
+        )*/
+
+        // Delete data
+        SettingsItem(
+            icon = Icons.Default.Delete,
+            mainText = stringResource(R.string.settings_delete_data),
+            mainTextColor = MaterialTheme.colorScheme.error,
+            subText = stringResource(R.string.settings_delete_data_subtitle),
+            iconColor = MaterialTheme.colorScheme.error,
+            onClick = {
+                // TODO: Implement delete data functionality
+                // Show a AlertDialog, ask for confirmation
+                // Explain that cannot be undone, since all data is local and not in cloud
+                deleteDataConfirmationDialog = true
+                // Call the deleteData function as coroutine, delete all the data from db
+                // then call the ViewModels to update the UI... or something like that
+            }
+        )
+    }
+
+    if (deleteDataConfirmationDialog) {
+        CustomDialog(
+            title = "Delete Data",
+            description = {
+                Text(
+                    text = stringResource(R.string.settings_delete_data_subtitle),
+                )
+            },
+            onDismiss = { deleteDataConfirmationDialog = false },
+            onConfirm = { eraseAllData() }
         )
     }
 }
@@ -246,6 +304,7 @@ fun SupportOptionsUI() {
         SettingsItem(
             icon = Icons.AutoMirrored.Filled.Logout,
             mainText = stringResource(R.string.logout),
+            mainTextColor = MaterialTheme.colorScheme.error,
             subText = stringResource(R.string.settings_logout_subtitle),
             onClick = {},
             iconColor = MaterialTheme.colorScheme.error
@@ -257,6 +316,7 @@ fun SupportOptionsUI() {
 fun SettingsItem(
     icon: ImageVector,
     mainText: String,
+    mainTextColor: Color = MaterialTheme.colorScheme.onSurface,
     subText: String,
     onClick: () -> Unit,
     iconColor: Color = MaterialTheme.colorScheme.primary
@@ -282,7 +342,8 @@ fun SettingsItem(
                 Text(
                     text = mainText,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp
+                    fontSize = 14.sp,
+                    color = mainTextColor
                 )
                 Text(
                     text = subText,
@@ -314,7 +375,7 @@ fun AppVersion() {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            textAlign = TextAlign.Center,
             fontSize = 10.sp,
             color = Color.Gray
         )
@@ -326,5 +387,3 @@ fun AppVersion() {
 fun SettingsPreview() {
     SettingsScreen(navController = rememberNavController())
 }
-
-// https://youtu.be/6ZfvVZlp-0k?list=PL2LPErgfjNa2H1M5ZN0Vj2lghFfnnNlep&t=4401

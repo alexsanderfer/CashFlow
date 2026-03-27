@@ -16,7 +16,13 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import io.alexsander.cashflow.domain.model.TransactionType
-import io.alexsander.cashflow.presentation.ui.pages.*
+import io.alexsander.cashflow.presentation.ui.pages.Add
+import io.alexsander.cashflow.presentation.ui.pages.Categories
+import io.alexsander.cashflow.presentation.ui.pages.Expense
+import io.alexsander.cashflow.presentation.ui.pages.Income
+import io.alexsander.cashflow.presentation.ui.pages.ProfileScreen
+import io.alexsander.cashflow.presentation.ui.pages.Reports
+import io.alexsander.cashflow.presentation.ui.pages.SettingsScreen
 import io.alexsander.cashflow.presentation.viewmodel.ViewModelFactory
 
 @ExperimentalMaterial3Api
@@ -117,7 +123,10 @@ fun MainAppContainer(
                 )
             }
             composable<IncomesRoute> {
-                Income(navController = rootNavController)
+                Income(
+                    navController = rootNavController,
+                    viewModel = viewModel(factory = viewModelFactory)
+                )
             }
             composable<ReportsRoute> {
                 Reports(

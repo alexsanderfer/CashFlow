@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,7 +40,7 @@ fun ExpensesDayGroup(
 ) {
     val getTotalDayExpenseSum = dayExpenses.total
     val getTotalAmountAndSymbol =
-        "${getCurrencySymbol()} ${getTotalDayExpenseSum.formatLocalizedAmount()}"
+        "- ${getCurrencySymbol()} ${getTotalDayExpenseSum.formatLocalizedAmount()}"
 
     Column {
         Row(
@@ -102,7 +101,7 @@ fun ExpensesDayGroup(
                 text = getTotalAmountAndSymbol,
                 style = MaterialTheme.typography.headlineSmall,
                 fontSize = 18.sp,
-                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
+                color = MaterialTheme.colorScheme.error.copy(alpha = 0.8f)
             )
         }
         Box(

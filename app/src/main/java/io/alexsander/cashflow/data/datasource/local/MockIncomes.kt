@@ -12,6 +12,8 @@ import io.alexsander.cashflow.domain.model.Income
 import io.alexsander.cashflow.domain.model.Recurrence
 import io.github.serpro69.kfaker.Faker
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
 
 val mockIncomes: List<Income> by lazy {
     val faker = Faker()
@@ -55,7 +57,7 @@ val mockIncomes: List<Income> by lazy {
             amount = faker.random.nextInt(min = 1000, max = 10000).toDouble() / 100.0,
             recurrence = recurrences.random(),
             note = faker.commerce.productName(),
-            date = date,
+            date = LocalDateTime.of(date, LocalTime.now()),
             category = categories.random()
         )
     }

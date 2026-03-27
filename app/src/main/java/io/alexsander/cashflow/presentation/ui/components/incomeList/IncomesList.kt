@@ -17,10 +17,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import io.alexsander.cashflow.presentation.ui.components.ExpensesDayGroup
+import io.alexsander.cashflow.presentation.ui.components.IncomesDayGroup
 import io.alexsander.cashflow.data.datasource.local.mockIncomes
 import io.alexsander.cashflow.domain.model.Income
 import io.alexsander.cashflow.domain.model.Recurrence
+import io.alexsander.cashflow.domain.model.groupByDayOfWeek
 import io.alexsander.cashflow.presentation.ui.theme.CashFlowTheme
 
 @Composable
@@ -29,26 +30,25 @@ fun IncomesList(
     incomes: List<Income>,
     recurrence: Recurrence = Recurrence.DAILY
 ) {
-    // val groupedIncomes = incomes.groupByDayOfWeek()
+    val groupedIncomes = incomes.groupByDayOfWeek()
 
     LazyColumn(
         modifier = Modifier
             .fillMaxHeight()
             .padding(bottom = 68.dp),
     ) {
-        /*itemsIndexed(
+        itemsIndexed(
             ArrayList(groupedIncomes.keys),
             key = { _, date -> date }
         ) { index, date ->
             if (groupedIncomes[date] != null) {
-                ExpensesDayGroup(
+                IncomesDayGroup(
                     date = date,
-                    dayExpenses = groupedIncomes[date]!!,
-                    expenses = incomes,
-                    category = incomes[index].category,
+                    dayIncomes = groupedIncomes[date]!!,
+                    category = groupedIncomes[date]!!.incomes.first().category,
                 )
             }
-        }*/
+        }
 
         item {
             Spacer(modifier = Modifier.height(48.dp))

@@ -14,6 +14,7 @@ class ViewModelFactory(
     val getExpensesUseCase: GetExpensesUseCase,
     val getAllExpensesUseCase: GetAllExpensesUseCase,
     val getIncomesUseCase: GetIncomesUseCase,
+    val getAllIncomesUseCase: GetAllIncomesUseCase,
     val addExpenseUseCase: AddExpenseUseCase,
     val addIncomeUseCase: AddIncomeUseCase,
     val getCategoriesUseCase: GetCategoriesUseCase,
@@ -26,6 +27,9 @@ class ViewModelFactory(
         return when {
             modelClass.isAssignableFrom(ExpensesViewModel::class.java) -> {
                 ExpensesViewModel(getExpensesUseCase) as T
+            }
+            modelClass.isAssignableFrom(IncomesViewModel::class.java) -> {
+                IncomesViewModel(getIncomesUseCase) as T
             }
             modelClass.isAssignableFrom(ReportsViewModel::class.java) -> {
                 ReportsViewModel() as T

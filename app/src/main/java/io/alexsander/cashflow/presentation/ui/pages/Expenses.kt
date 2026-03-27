@@ -44,15 +44,15 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import io.alexsander.cashflow.R
-import io.alexsander.cashflow.presentation.ui.components.ModernLargeTopAppBar
-import io.alexsander.cashflow.presentation.ui.components.RecurrenceDropdownMenu
-import io.alexsander.cashflow.presentation.ui.components.expenseList.ExpensesList
-import io.alexsander.cashflow.presentation.viewmodel.ExpensesViewModel
 import io.alexsander.cashflow.domain.model.Recurrence.DAILY
 import io.alexsander.cashflow.domain.model.Recurrence.MONTHLY
 import io.alexsander.cashflow.domain.model.Recurrence.WEEKLY
 import io.alexsander.cashflow.domain.model.Recurrence.YEARLY
+import io.alexsander.cashflow.presentation.ui.components.ModernLargeTopAppBar
+import io.alexsander.cashflow.presentation.ui.components.RecurrenceDropdownMenu
+import io.alexsander.cashflow.presentation.ui.components.expenseList.ExpensesList
 import io.alexsander.cashflow.presentation.ui.theme.CashFlowTheme
+import io.alexsander.cashflow.presentation.viewmodel.ExpensesViewModel
 import io.alexsander.cashflow.utils.formatLocalizedAmount
 import io.alexsander.cashflow.utils.getCurrencySymbol
 
@@ -138,8 +138,9 @@ fun Expense(
                 horizontalArrangement = Arrangement.Center
             ) {
                 Text(
-                    text = getCurrencySymbol(),
+                    text = "- ${getCurrencySymbol()}",
                     style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier
                         .padding(end = 2.dp)
@@ -148,6 +149,7 @@ fun Expense(
                     text = state.sumTotal.formatLocalizedAmount(),
                     style = MaterialTheme.typography.bodyLarge,
                     fontSize = 26.sp,
+                    color = MaterialTheme.colorScheme.error,
                     fontWeight = FontWeight.SemiBold
                 )
             }

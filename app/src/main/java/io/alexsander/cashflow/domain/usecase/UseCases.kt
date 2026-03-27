@@ -26,6 +26,10 @@ class GetIncomesUseCase(private val repository: TransactionRepository) {
     operator fun invoke(recurrence: Recurrence): Flow<List<Income>> = repository.getIncomes(recurrence)
 }
 
+class GetAllIncomesUseCase(private val repository: TransactionRepository) {
+    operator fun invoke(): Flow<List<Income>> = repository.getAllIncomes()
+}
+
 class AddExpenseUseCase(private val repository: TransactionRepository) {
     suspend operator fun invoke(expense: Expense) = repository.addExpense(expense)
 }

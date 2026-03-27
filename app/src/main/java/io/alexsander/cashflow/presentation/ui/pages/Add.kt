@@ -7,44 +7,73 @@
 package io.alexsander.cashflow.presentation.ui.pages
 
 import android.widget.Toast
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import io.alexsander.cashflow.R
+import io.alexsander.cashflow.domain.model.Category
+import io.alexsander.cashflow.domain.model.Recurrence
+import io.alexsander.cashflow.domain.model.Recurrence.DAILY
+import io.alexsander.cashflow.domain.model.Recurrence.MONTHLY
+import io.alexsander.cashflow.domain.model.Recurrence.NONE
+import io.alexsander.cashflow.domain.model.Recurrence.WEEKLY
+import io.alexsander.cashflow.domain.model.Recurrence.YEARLY
+import io.alexsander.cashflow.domain.model.TransactionType
 import io.alexsander.cashflow.presentation.navigation.CategoriesRoute
 import io.alexsander.cashflow.presentation.ui.components.CategoryDropdownMenu
 import io.alexsander.cashflow.presentation.ui.components.DatePickerModal
 import io.alexsander.cashflow.presentation.ui.components.ModernBackButton
 import io.alexsander.cashflow.presentation.ui.components.ModernLargeTopAppBar
+import io.alexsander.cashflow.presentation.ui.components.ModernTabRow
 import io.alexsander.cashflow.presentation.ui.components.RecurrenceDropdownMenu
 import io.alexsander.cashflow.presentation.ui.components.textfields.CustomTextField
-import io.alexsander.cashflow.domain.model.Category
-import io.alexsander.cashflow.domain.model.Recurrence.*
-import io.alexsander.cashflow.domain.model.TransactionType
+import io.alexsander.cashflow.presentation.ui.theme.CashFlowTheme
 import io.alexsander.cashflow.presentation.ui.theme.Shapes
-import io.alexsander.cashflow.utils.convertMillisToLocalizedDate
+import io.alexsander.cashflow.presentation.viewmodel.AddScreenState
 import io.alexsander.cashflow.presentation.viewmodel.AddViewModel
 import io.alexsander.cashflow.presentation.viewmodel.CategoriesViewModel
-import java.util.*
+import io.alexsander.cashflow.utils.convertMillisToLocalizedDate
+import java.util.Calendar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -58,14 +87,55 @@ fun Add(
     val context = LocalContext.current
     val state by addViewModel.uiState.collectAsState()
 
+    // Get categories from CategoriesViewModel (starts with defaults in that ViewModel)
+    val categoriesState by categoriesViewModel.uiState.collectAsState()
+    val categories = categoriesState.categories
+
+    LaunchedEffect(Unit) {
+        addViewModel.setTransactionType(initialTransactionType)
+    }
+
+    AddContent(
+        modifier = modifier,
+        state = state,
+        categories = categories,
+        onTransactionTypeChange = addViewModel::setTransactionType,
+        onAmountChange = addViewModel::setAmount,
+        onRecurrenceChange = addViewModel::setRecurrence,
+        onNoteChange = addViewModel::setNote,
+        onCategoryChange = addViewModel::setCategory,
+        onBackClick = { navController.popBackStack() },
+        onAddCategoryClick = { navController.navigate(CategoriesRoute) },
+        onSubmitClick = {
+            addViewModel.submitTransaction()
+            Toast.makeText(
+                context,
+                "${if (state.transactionType == TransactionType.EXPENSE) "Expense" else "Income"} submitted",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AddContent(
+    modifier: Modifier = Modifier,
+    state: AddScreenState,
+    categories: List<Category>,
+    onTransactionTypeChange: (TransactionType) -> Unit,
+    onAmountChange: (String) -> Unit,
+    onRecurrenceChange: (Recurrence) -> Unit,
+    onNoteChange: (String) -> Unit,
+    onCategoryChange: (Category) -> Unit,
+    onBackClick: () -> Unit,
+    onAddCategoryClick: () -> Unit,
+    onSubmitClick: () -> Unit
+) {
     val recurrences = listOf(NONE, DAILY, WEEKLY, MONTHLY, YEARLY)
     var recurrenceMenuOpened by remember { mutableStateOf(false) }
 
     var categoryMenuOpened by remember { mutableStateOf(false) }
-
-    // Get categories from CategoriesViewModel (starts with defaults in that ViewModel)
-    val categoriesState by categoriesViewModel.uiState.collectAsState()
-    val categories = categoriesState.categories
 
     var showDatePicker by remember { mutableStateOf(false) }
 
@@ -74,17 +144,13 @@ fun Add(
     val currentDate = calendar.timeInMillis
     var selectedDate by remember { mutableLongStateOf(currentDate) }
 
-    LaunchedEffect(Unit) {
-        addViewModel.setTransactionType(initialTransactionType)
-    }
-
     Scaffold(
         topBar = {
             ModernLargeTopAppBar(
                 title = stringResource(R.string.add_expense),
                 navigationIcon = {
                     ModernBackButton(
-                        onClick = navController::popBackStack,
+                        onClick = onBackClick,
                     )
                 }
             )
@@ -98,55 +164,17 @@ fun Add(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Modern Pill Switcher
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-                    .height(48.dp)
-                    .clip(CircleShape),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                tonalElevation = 2.dp
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxSize(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    TransactionType.entries.forEach { type ->
-                        val selected = state.transactionType == type
-                        val backgroundColor by animateColorAsState(
-                            if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
-                            animationSpec = tween(300), label = "tabBackground"
-                        )
-                        val contentColor by animateColorAsState(
-                            if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            animationSpec = tween(300), label = "tabContent"
-                        )
-
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight()
-                                .padding(4.dp)
-                                .clip(CircleShape)
-                                .background(backgroundColor)
-                                .clickable { addViewModel.setTransactionType(type) },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            val text = when (type) {
-                                TransactionType.EXPENSE -> "Expenses"
-                                TransactionType.INCOME -> "Incomes"
-                            }
-                            Text(
-                                text = text,
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                                color = contentColor
-                            )
-                        }
+            ModernTabRow(
+                tabs = TransactionType.entries,
+                selectedTab = state.transactionType,
+                onTabSelected = onTransactionTypeChange,
+                tabLabel = { type ->
+                    when (type) {
+                        TransactionType.EXPENSE -> "Expenses"
+                        TransactionType.INCOME -> "Incomes"
                     }
                 }
-            }
+            )
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -160,7 +188,7 @@ fun Add(
                 CustomTextField(
                     label = "Amount",
                     value = state.amount,
-                    onValueChange = addViewModel::setAmount,
+                    onValueChange = onAmountChange,
                     placeholder = { Text("0.00") },
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Decimal,
@@ -209,7 +237,7 @@ fun Add(
                             items = recurrences.map { it.name },
                             selectedItem = state.recurrence.name,
                             onItemClick = { selectedRecurrence ->
-                                addViewModel.setRecurrence(selectedRecurrence)
+                                onRecurrenceChange(selectedRecurrence)
                                 recurrenceMenuOpened = false
                             },
                             offset = DpOffset(16.dp, 4.dp)
@@ -269,7 +297,7 @@ fun Add(
                 CustomTextField(
                     label = "Note",
                     value = state.note,
-                    onValueChange = addViewModel::setNote,
+                    onValueChange = onNoteChange,
                     placeholder = { Text("Leave some notes") }
                 )
 
@@ -325,11 +353,11 @@ fun Add(
                             itemColors = categories.map { it.color },
                             selectedItem = state.category?.name ?: "Select a category",
                             onItemSelected = { selectedCategory: Category ->
-                                addViewModel.setCategory(selectedCategory)
+                                onCategoryChange(selectedCategory)
                                 categoryMenuOpened = false
                             },
                             onAddNewCategory = {
-                                navController.navigate(CategoriesRoute)
+                                onAddCategoryClick()
                                 categoryMenuOpened = false
                             },
                             offset = DpOffset(16.dp, 4.dp)
@@ -344,14 +372,7 @@ fun Add(
                     .padding(16.dp)
                     .fillMaxWidth(),
                 shape = Shapes.large,
-                onClick = {
-                    addViewModel.submitTransaction()
-                    Toast.makeText(
-                        context,
-                        "${if (state.transactionType == TransactionType.EXPENSE) "Expense" else "Income"} submitted",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                },
+                onClick = onSubmitClick,
                 enabled = state.amount.isNotEmpty() &&
                         state.amount != "0.00" &&
                         state.amount != "0" &&
@@ -366,5 +387,71 @@ fun Add(
                 )
             }
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun AddPreviewExpense() {
+    val sampleCategory = Category(name = "Food", color = Color(0xFFE57373))
+    val sampleCategories = listOf(
+        sampleCategory,
+        Category(name = "Transport", color = Color(0xFF64B5F6)),
+        Category(name = "Shopping", color = Color(0xFF81C784))
+    )
+    val sampleState = AddScreenState(
+        amount = "123,45",
+        recurrence = DAILY,
+        note = "Grocery shopping",
+        category = sampleCategory,
+        transactionType = TransactionType.EXPENSE
+    )
+
+    CashFlowTheme {
+        AddContent(
+            state = sampleState,
+            categories = sampleCategories,
+            onTransactionTypeChange = {},
+            onAmountChange = {},
+            onRecurrenceChange = {},
+            onNoteChange = {},
+            onCategoryChange = {},
+            onBackClick = {},
+            onAddCategoryClick = {},
+            onSubmitClick = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun AddPreviewIncome() {
+    val sampleCategory = Category(name = "Salary", color = Color(0xFFE57373))
+    val sampleCategories = listOf(
+        sampleCategory,
+        Category(name = "Transport", color = Color(0xFF64B5F6)),
+        Category(name = "Shopping", color = Color(0xFF81C784))
+    )
+    val sampleState = AddScreenState(
+        amount = "1.234,56",
+        recurrence = MONTHLY,
+        note = "Monthly salary",
+        category = sampleCategory,
+        transactionType = TransactionType.INCOME
+    )
+
+    CashFlowTheme {
+        AddContent(
+            state = sampleState,
+            categories = sampleCategories,
+            onTransactionTypeChange = {},
+            onAmountChange = {},
+            onRecurrenceChange = {},
+            onNoteChange = {},
+            onCategoryChange = {},
+            onBackClick = {},
+            onAddCategoryClick = {},
+            onSubmitClick = {}
+        )
     }
 }

@@ -27,6 +27,7 @@ import com.himanshoe.charty.common.config.ChartScaffoldConfig
 import com.himanshoe.charty.common.config.CornerRadius
 import io.alexsander.cashflow.data.datasource.local.mockExpenses
 import io.alexsander.cashflow.domain.model.Expense
+import io.alexsander.cashflow.domain.model.Income
 import io.alexsander.cashflow.domain.model.groupByMonth
 import io.alexsander.cashflow.presentation.ui.theme.CashFlowTheme
 import java.time.Month
@@ -34,13 +35,18 @@ import java.time.Month
 @Composable
 fun MonthlyChart(
     modifier: Modifier = Modifier,
-    expenses: List<Expense>
+    expenses: List<Expense> = emptyList(),
+    incomes: List<Income> = emptyList()
 ) {
-    val groupedExpenses = expenses.groupByMonth()
+    val groupedData: Map<String, Double> = if (expenses.isNotEmpty()) {
+        expenses.groupByMonth().mapValues { it.value.total }
+    } else {
+        incomes.groupByMonth().mapValues { it.value.total }
+    }
 
     // Calculate a consistent max value for the background track
-    val maxExpense = groupedExpenses.values.maxOfOrNull { it.total }?.toFloat() ?: 0f
-    val chartMax = (maxExpense * 1.2f).coerceAtLeast(100f)
+    val maxVal = groupedData.values.maxOfOrNull { it }?.toFloat() ?: 0f
+    val chartMax = (maxVal * 1.2f).coerceAtLeast(100f)
 
     val months = listOf(
         Month.JANUARY,
@@ -117,7 +123,7 @@ fun MonthlyChart(
             modifier = syncModifier,
             data = {
                 months.map { month ->
-                    val total = (groupedExpenses[month.name]?.total ?: 0.0).toFloat()
+                    val total = (groupedData[month.name] ?: 0.0).toFloat()
                     BarData(
                         label = month.name.take(3).uppercase(),
                         value = total

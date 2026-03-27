@@ -7,24 +7,27 @@
 package io.alexsander.cashflow
 
 import android.annotation.SuppressLint
-import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.compose.rememberNavController
 import io.alexsander.cashflow.data.repository.CategoryRepositoryImpl
 import io.alexsander.cashflow.data.repository.TransactionRepositoryImpl
-import io.alexsander.cashflow.domain.usecase.*
+import io.alexsander.cashflow.domain.usecase.AddCategoryUseCase
+import io.alexsander.cashflow.domain.usecase.AddExpenseUseCase
+import io.alexsander.cashflow.domain.usecase.AddIncomeUseCase
+import io.alexsander.cashflow.domain.usecase.DeleteCategoryUseCase
+import io.alexsander.cashflow.domain.usecase.GetAllExpensesUseCase
+import io.alexsander.cashflow.domain.usecase.GetAllIncomesUseCase
+import io.alexsander.cashflow.domain.usecase.GetCategoriesUseCase
+import io.alexsander.cashflow.domain.usecase.GetExpensesUseCase
+import io.alexsander.cashflow.domain.usecase.GetIncomesUseCase
 import io.alexsander.cashflow.presentation.navigation.AddRoute
 import io.alexsander.cashflow.presentation.navigation.AppNavigation
 import io.alexsander.cashflow.presentation.navigation.CategoriesRoute
@@ -55,6 +58,7 @@ class MainActivity : ComponentActivity() {
         val getExpensesUseCase = GetExpensesUseCase(transactionRepository)
         val getAllExpensesUseCase = GetAllExpensesUseCase(transactionRepository)
         val getIncomesUseCase = GetIncomesUseCase(transactionRepository)
+        val getAllIncomesUseCase = GetAllIncomesUseCase(transactionRepository)
         val addExpenseUseCase = AddExpenseUseCase(transactionRepository)
         val addIncomeUseCase = AddIncomeUseCase(transactionRepository)
         val getCategoriesUseCase = GetCategoriesUseCase(categoryRepository)
@@ -66,6 +70,7 @@ class MainActivity : ComponentActivity() {
             getExpensesUseCase,
             getAllExpensesUseCase,
             getIncomesUseCase,
+            getAllIncomesUseCase,
             addExpenseUseCase,
             addIncomeUseCase,
             getCategoriesUseCase,

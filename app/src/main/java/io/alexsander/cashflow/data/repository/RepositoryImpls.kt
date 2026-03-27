@@ -16,7 +16,6 @@ import io.alexsander.cashflow.domain.repository.CategoryRepository
 import io.alexsander.cashflow.domain.repository.TransactionRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -45,8 +44,8 @@ class TransactionRepositoryImpl : TransactionRepository {
             val today = LocalDate.now()
             incomes.filter { income ->
                 when (recurrence) {
-                    Recurrence.DAILY -> income.date.isEqual(today)
-                    Recurrence.WEEKLY -> ChronoUnit.DAYS.between(income.date, today) < 7
+                    Recurrence.DAILY -> income.date.toLocalDate().isEqual(today)
+                    Recurrence.WEEKLY -> ChronoUnit.DAYS.between(income.date.toLocalDate(), today) < 7
                     Recurrence.MONTHLY -> income.date.month == today.month && income.date.year == today.year
                     Recurrence.YEARLY -> income.date.year == today.year
                     else -> true

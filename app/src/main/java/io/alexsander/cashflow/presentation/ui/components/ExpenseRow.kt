@@ -12,12 +12,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.composeunstyled.Text
 import io.alexsander.cashflow.data.datasource.local.mockExpenses
 import io.alexsander.cashflow.presentation.ui.components.utils.getEffectiveDate
 import io.alexsander.cashflow.domain.model.Category
@@ -40,7 +40,7 @@ fun ExpenseRow(
     date: LocalDateTime,
     category: Category
 ) {
-    val amountAndSymbol = "${getCurrencySymbol()} ${amount.formatLocalizedAmount()}"
+    val amountAndSymbol = "- ${getCurrencySymbol()} ${amount.formatLocalizedAmount()}"
 
     val effectiveDate = date.getEffectiveDate()
     val isToday = effectiveDate.isEqual(LocalDate.now())
@@ -70,7 +70,7 @@ fun ExpenseRow(
             Text(
                 text = amountAndSymbol,
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = MaterialTheme.colorScheme.error,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = androidx.compose.ui.text.style.TextAlign.End,
             )

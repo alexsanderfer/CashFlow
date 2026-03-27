@@ -23,7 +23,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
-import java.time.LocalDateTime
 import java.time.LocalTime
 
 data class AddScreenState(
@@ -112,7 +111,7 @@ class AddViewModel(
                         amount = amount,
                         recurrence = _uiState.value.recurrence,
                         note = _uiState.value.note,
-                        date = _uiState.value.date,
+                        date = _uiState.value.date.atTime(LocalTime.now()),
                         category = category
                     )
                 )
@@ -122,5 +121,3 @@ class AddViewModel(
         }
     }
 }
-
-// https://youtu.be/v3yXXDm6GN8
