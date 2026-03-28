@@ -36,7 +36,7 @@ fun ExpensesDayGroup(
     date: LocalDate,
     dayExpenses: DayExpenses,
     expenses: List<Expense>,
-    category: Category
+    category: Category? = null
 ) {
     val getTotalDayExpenseSum = dayExpenses.total
     val getTotalAmountAndSymbol =
@@ -76,7 +76,7 @@ fun ExpensesDayGroup(
             dayExpenses.expenses.forEach { expense ->
                 ExpenseRow(
                     expenses = expense,
-                    category = category,
+                    category = expense.category ?: category,
                     recurrence = expense.recurrence,
                     date = expense.date,
                     amount = expense.amount,

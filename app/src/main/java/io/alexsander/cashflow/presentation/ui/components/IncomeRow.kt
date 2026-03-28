@@ -19,11 +19,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import io.alexsander.cashflow.data.datasource.local.mockIncomes
-import io.alexsander.cashflow.presentation.ui.components.utils.getEffectiveDate
 import io.alexsander.cashflow.domain.model.Category
 import io.alexsander.cashflow.domain.model.Income
 import io.alexsander.cashflow.domain.model.Recurrence
+import io.alexsander.cashflow.presentation.ui.components.utils.getEffectiveDate
 import io.alexsander.cashflow.presentation.ui.theme.CashFlowTheme
 import io.alexsander.cashflow.utils.formatLocalizedAmount
 import io.alexsander.cashflow.utils.getCurrencySymbol
@@ -39,7 +38,7 @@ fun IncomeRow(
     income: Income,
     recurrence: Recurrence,
     date: LocalDateTime,
-    category: Category
+    category: Category?
 ) {
     val amountAndSymbol = "+ ${getCurrencySymbol()} ${amount.formatLocalizedAmount()}"
 
@@ -80,7 +79,7 @@ fun IncomeRow(
             horizontalArrangement = Arrangement.SpaceBetween,
             modifier = Modifier.fillMaxWidth()
         ) {
-            CategoryBadge(category = category)
+            category?.let { CategoryBadge(category = it) }
 
             Text(
                 text = formattedDateTime,
@@ -94,7 +93,16 @@ fun IncomeRow(
 @Preview(showBackground = true)
 @Composable
 fun IncomeRowPreview() {
-    val income = mockIncomes.first()
+    val category = Category("Work", Color.Green)
+    val income = Income(
+        amount = 1000.0,
+        recurrence = Recurrence.MONTHLY,
+        note = "Salary",
+        date = LocalDateTime.now(),
+        categoryId = 0L
+    ).apply {
+        this.category = category
+    }
     CashFlowTheme {
         IncomeRow(
             amount = income.amount,

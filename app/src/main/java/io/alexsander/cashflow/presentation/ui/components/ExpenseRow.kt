@@ -15,14 +15,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import io.alexsander.cashflow.data.datasource.local.mockExpenses
-import io.alexsander.cashflow.presentation.ui.components.utils.getEffectiveDate
 import io.alexsander.cashflow.domain.model.Category
 import io.alexsander.cashflow.domain.model.Expense
 import io.alexsander.cashflow.domain.model.Recurrence
+import io.alexsander.cashflow.presentation.ui.components.utils.getEffectiveDate
 import io.alexsander.cashflow.presentation.ui.theme.CashFlowTheme
 import io.alexsander.cashflow.utils.formatLocalizedAmount
 import io.alexsander.cashflow.utils.getCurrencySymbol
@@ -38,7 +38,7 @@ fun ExpenseRow(
     expenses: Expense,
     recurrence: Recurrence,
     date: LocalDateTime,
-    category: Category
+    category: Category?
 ) {
     val amountAndSymbol = "- ${getCurrencySymbol()} ${amount.formatLocalizedAmount()}"
 
@@ -80,7 +80,7 @@ fun ExpenseRow(
             horizontalArrangement = Arrangement.SpaceBetween,
             modifier = Modifier.fillMaxWidth()
         ) {
-            CategoryBadge(category = category)
+            category?.let { CategoryBadge(category = it) }
 
             Text(
                 text = formattedDateTime,
@@ -95,12 +95,21 @@ fun ExpenseRow(
 @Preview(showBackground = true)
 @Composable
 fun ExpenseRowPreview() {
-    val expense = mockExpenses.first()
+    val category = Category("Food", Color.Red)
+    val expense = Expense(
+        amount = 50.0,
+        recurrence = Recurrence.DAILY,
+        note = "Lunch",
+        date = LocalDateTime.now(),
+        categoryId = 0L
+    ).apply {
+        this.category = category
+    }
     CashFlowTheme {
         ExpenseRow(
             amount = expense.amount,
             note = expense.note,
-            expenses = mockExpenses.random(),
+            expenses = expense,
             recurrence = expense.recurrence,
             date = expense.date,
             category = expense.category,

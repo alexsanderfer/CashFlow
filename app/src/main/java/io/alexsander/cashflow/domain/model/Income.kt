@@ -6,18 +6,54 @@
 
 package io.alexsander.cashflow.domain.model
 
+import androidx.room.Entity
+import androidx.room.Ignore
+import androidx.room.PrimaryKey
 import io.alexsander.cashflow.presentation.ui.components.utils.getEffectiveDate
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.ZoneId
 
-data class Income(
-    val id: Int,
-    val amount: Double,
-    val recurrence: Recurrence,
-    val note: String,
-    val date: LocalDateTime,
-    val category: Category
-)
+@Entity(tableName = "incomes")
+class Income() {
+    @PrimaryKey(autoGenerate = true)
+    var id: Long = 0
+    var amount: Double = 0.0
+    var recurrenceName: String = Recurrence.NONE.name
+    var note: String = ""
+    var dateTimestamp: Long = System.currentTimeMillis()
+    var categoryId: Long? = null
+
+    @Ignore
+    var category: Category? = null
+
+    var recurrence: Recurrence
+        get() = recurrenceName.toRecurrence()
+        set(value) {
+            recurrenceName = value.name
+        }
+
+    var date: LocalDateTime
+        get() = LocalDateTime.ofInstant(Instant.ofEpochMilli(dateTimestamp), ZoneId.systemDefault())
+        set(value) {
+            dateTimestamp = value.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        }
+
+    constructor(
+        amount: Double,
+        recurrence: Recurrence,
+        note: String,
+        date: LocalDateTime,
+        categoryId: Long?
+    ) : this() {
+        this.amount = amount
+        this.recurrence = recurrence
+        this.note = note
+        this.date = date
+        this.categoryId = categoryId
+    }
+}
 
 data class DayIncomes(
     val incomes: MutableList<Income>,

@@ -6,19 +6,54 @@
 
 package io.alexsander.cashflow.domain.model
 
+import androidx.room.Entity
+import androidx.room.Ignore
+import androidx.room.PrimaryKey
 import io.alexsander.cashflow.presentation.ui.components.utils.getEffectiveDate
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
-import kotlin.collections.forEach
+import java.time.ZoneId
 
-data class Expense(
-    val id: Int,
-    val amount: Double,
-    val recurrence: Recurrence,
-    val note: String,
-    val date: LocalDateTime,
-    val category: Category
-)
+@Entity(tableName = "expenses")
+class Expense() {
+    @PrimaryKey(autoGenerate = true)
+    var id: Long = 0
+    var amount: Double = 0.0
+    var recurrenceName: String = Recurrence.NONE.name
+    var note: String = ""
+    var dateTimestamp: Long = System.currentTimeMillis()
+    var categoryId: Long? = null
+
+    @Ignore
+    var category: Category? = null
+
+    var recurrence: Recurrence
+        get() = recurrenceName.toRecurrence()
+        set(value) {
+            recurrenceName = value.name
+        }
+
+    var date: LocalDateTime
+        get() = LocalDateTime.ofInstant(Instant.ofEpochMilli(dateTimestamp), ZoneId.systemDefault())
+        set(value) {
+            dateTimestamp = value.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        }
+
+    constructor(
+        amount: Double,
+        recurrence: Recurrence,
+        note: String,
+        date: LocalDateTime,
+        categoryId: Long?
+    ) : this() {
+        this.amount = amount
+        this.recurrence = recurrence
+        this.note = note
+        this.date = date
+        this.categoryId = categoryId
+    }
+}
 
 data class DayExpenses(
     val expenses: MutableList<Expense>,
@@ -29,7 +64,6 @@ fun List<Expense>.groupByDayOfWeek(): Map<LocalDate, DayExpenses> {
     val dataMap: MutableMap<LocalDate, DayExpenses> = mutableMapOf()
 
     this.forEach { expense ->
-        // Using the effective date logic to group expenses
         val date = expense.date.getEffectiveDate()
 
         val currentDayExpenses = dataMap.getOrPut(date) {
@@ -37,7 +71,6 @@ fun List<Expense>.groupByDayOfWeek(): Map<LocalDate, DayExpenses> {
         }
 
         currentDayExpenses.expenses.add(expense)
-        // Note: the original total plus was not reassigned
         dataMap[date] = currentDayExpenses.copy(
             total = currentDayExpenses.total + expense.amount
         )
@@ -55,7 +88,6 @@ fun List<Expense>.groupByDayInWeek(): Map<String, DayExpenses> {
     val dataMap: MutableMap<String, DayExpenses> = mutableMapOf()
 
     this.forEach { expense ->
-        // Using the effective date logic to group expenses
         val dayOfWeek = expense.date.toLocalDate().dayOfWeek.name
 
         if (dataMap[dayOfWeek] == null) {

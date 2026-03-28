@@ -39,7 +39,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.alexsander.cashflow.R
-import io.alexsander.cashflow.data.datasource.local.mockExpenses
 import io.alexsander.cashflow.domain.model.Recurrence
 import io.alexsander.cashflow.domain.model.Recurrence.MONTHLY
 import io.alexsander.cashflow.domain.model.Recurrence.WEEKLY
@@ -201,7 +200,7 @@ fun ReportPage(
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         state.totalInRange.formatLocalizedAmount(),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
                     )
                 }
@@ -213,7 +212,7 @@ fun ReportPage(
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         state.avgPerDay.formatLocalizedAmount(),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
                     )
                 }
@@ -268,11 +267,11 @@ fun ReportsPreview() {
             pageContent = {
                 ReportPage(
                     state = ReportPageState(
-                        expenses = mockExpenses.take(3),
+                        expenses = emptyList(),
                         dateStart = LocalDateTime.now().minusDays(7),
                         dateEnd = LocalDateTime.now(),
-                        avgPerDay = 10.0,
-                        totalInRange = 70.0,
+                        avgPerDay = 0.0,
+                        totalInRange = 0.0,
                         type = TransactionType.EXPENSE
                     ),
                     recurrence = WEEKLY,

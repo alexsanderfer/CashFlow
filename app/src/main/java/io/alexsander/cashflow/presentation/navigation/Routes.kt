@@ -33,3 +33,6 @@ object CategoriesRoute
 
 @Serializable
 object ProfileRoute
+
+@Serializable
+object LanguageRoute

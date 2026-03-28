@@ -25,9 +25,6 @@ import com.himanshoe.charty.color.ChartyColor
 import com.himanshoe.charty.common.config.Animation
 import com.himanshoe.charty.common.config.ChartScaffoldConfig
 import com.himanshoe.charty.common.config.CornerRadius
-import io.alexsander.cashflow.data.datasource.local.mockExpenses
-import io.alexsander.cashflow.domain.model.DayExpenses
-import io.alexsander.cashflow.domain.model.DayIncomes
 import io.alexsander.cashflow.domain.model.Expense
 import io.alexsander.cashflow.domain.model.Income
 import io.alexsander.cashflow.domain.model.groupByDayInWeek
@@ -147,7 +144,7 @@ fun WeeklyChartPreview() {
     CashFlowTheme {
         WeeklyChart(
             modifier = Modifier.padding(16.dp),
-            expenses = mockExpenses
+            expenses = emptyList()
         )
     }
 }

@@ -96,23 +96,21 @@ class AddViewModel(
             if (_uiState.value.transactionType == TransactionType.EXPENSE) {
                 addExpenseUseCase(
                     Expense(
-                        id = 0,
                         amount = amount,
                         recurrence = _uiState.value.recurrence,
                         note = _uiState.value.note,
                         date = _uiState.value.date.atTime(LocalTime.now()),
-                        category = category
+                        categoryId = category.id
                     )
                 )
             } else {
                 addIncomeUseCase(
                     Income(
-                        id = 0,
                         amount = amount,
                         recurrence = _uiState.value.recurrence,
                         note = _uiState.value.note,
                         date = _uiState.value.date.atTime(LocalTime.now()),
-                        category = category
+                        categoryId = category.id
                     )
                 )
             }

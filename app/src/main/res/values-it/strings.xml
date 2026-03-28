@@ -1,0 +1,61 @@
+<!--
+  ~ Copyright (c) 2025. Created by Alexsander at 11/4. All rights reserved.
+  ~ GitHub: https://github.com/alexsanderfer/
+  ~ Portfolio: https://alexsanderfer.netlify.app/
+  -->
+
+<resources>
+    <string name="app_name">CashFlow</string>
+    <string name="expenses">Spese</string>
+    <string name="reports">Rapporti</string>
+    <string name="add_expense">Aggiungi</string>
+    <string name="settings">Impostazioni</string>
+    <string name="incomes">Entrate</string>
+    <string name="categories">Categorie</string>
+    <string name="back">Indietro</string>
+    <string name="profile">Profilo</string>
+    <string name="profile_picture">Immagine del profilo</string>
+    <string name="edit_profile">Modifica profilo</string>
+    <string name="dark_mode">Modalità scura</string>
+    <string name="logout">Esci</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Impostazioni</string>
+    <string name="settings_hello">Ciao, </string>
+    <string name="settings_view_profile">Visualizza Profilo</string>
+    <string name="settings_account">Account</string>
+    <string name="settings_my_account">Il mio account</string>
+    <string name="settings_my_account_subtitle">Dati personali ed e-mail</string>
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_privacy_subtitle">Permessi e visibilità</string>
+    <string name="settings_subscribe_to_premium">Abbonati a Premium</string>
+    <string name="settings_subscribe_to_premium_subtitle">Rimuovi annunci e sblocca funzionalità</string>
+    <string name="settings_general">Generale</string>
+    <string name="settings_notifications">Notifiche</string>
+    <string name="settings_notifications_subtitle">Gestisci i tuoi avvisi</string>
+    <string name="settings_customization">Personalizzazione</string>
+    <string name="settings_customization_subtitle">Temi, lingua, valuta e altro…</string>
+    <string name="settings_support">Supporto</string>
+    <string name="settings_contact">Contatto</string>
+    <string name="settings_contact_subtitle">Parla con noi</string>
+    <string name="settings_feedback">Feedback</string>
+    <string name="settings_feedback_subtitle">Invia il tuo suggerimento</string>
+    <string name="settings_about">Informazioni</string>
+    <string name="settings_about_subtitle">Informazioni sull\'applicazione</string>
+    <string name="settings_logout_subtitle">Termina sessione corrente</string>
+    <string name="settings_version">Versione %1$s</string>
+    <string name="settings_delete_data">Cancella tutti i dati</string>
+    <string name="settings_delete_data_subtitle">Questa azione non può essere annullata</string>
+    <string name="settings_delete_data_dialog">Questo cancellerà tutti i tuoi dati; questa azione è irreversibile. Tutti i dati sono memorizzati localmente sul tuo dispositivo.</string>
+
+    <!-- Language Selection -->
+    <string name="language">Lingua</string>
+    <string name="select_language">Seleziona Lingua</string>
+    <string name="ai_translation_notice">Nota: Queste traduzioni sono generate dall\'IA e potrebbero contenere errori.</string>
+    <string name="lang_en">Inglese</string>
+    <string name="lang_pt_br">Portoghese (Brasile)</string>
+    <string name="lang_es">Spagnolo</string>
+    <string name="lang_it">Italiano</string>
+    <string name="lang_de">Tedesco</string>
+    <string name="lang_nl">Olandese</string>
+</resources>

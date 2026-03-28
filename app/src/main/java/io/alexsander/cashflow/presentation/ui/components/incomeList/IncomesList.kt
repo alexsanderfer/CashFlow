@@ -17,11 +17,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import io.alexsander.cashflow.presentation.ui.components.IncomesDayGroup
-import io.alexsander.cashflow.data.datasource.local.mockIncomes
 import io.alexsander.cashflow.domain.model.Income
 import io.alexsander.cashflow.domain.model.Recurrence
 import io.alexsander.cashflow.domain.model.groupByDayOfWeek
+import io.alexsander.cashflow.presentation.ui.components.IncomesDayGroup
 import io.alexsander.cashflow.presentation.ui.theme.CashFlowTheme
 
 @Composable
@@ -40,12 +39,12 @@ fun IncomesList(
         itemsIndexed(
             ArrayList(groupedIncomes.keys),
             key = { _, date -> date }
-        ) { index, date ->
+        ) { _, date ->
             if (groupedIncomes[date] != null) {
                 IncomesDayGroup(
                     date = date,
                     dayIncomes = groupedIncomes[date]!!,
-                    category = groupedIncomes[date]!!.incomes.first().category,
+                    category = groupedIncomes[date]!!.incomes.firstOrNull()?.category,
                 )
             }
         }
@@ -62,7 +61,7 @@ fun IncomesList(
 private fun IncomesListPreview() {
     CashFlowTheme {
         Surface {
-            IncomesList(incomes = mockIncomes)
+            IncomesList(incomes = emptyList())
         }
     }
 }

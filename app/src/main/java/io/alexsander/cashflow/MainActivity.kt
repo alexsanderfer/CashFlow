@@ -8,15 +8,16 @@ package io.alexsander.cashflow
 
 import android.annotation.SuppressLint
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
+import io.alexsander.cashflow.data.datasource.local.AppDatabase
 import io.alexsander.cashflow.data.repository.CategoryRepositoryImpl
 import io.alexsander.cashflow.data.repository.TransactionRepositoryImpl
 import io.alexsander.cashflow.domain.usecase.AddCategoryUseCase
@@ -43,16 +44,22 @@ private fun NavDestination?.shouldShowBottomBar(): Boolean {
 }
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
     private lateinit var viewModelFactory: ViewModelFactory
 
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         
+        // Initialize Database
+        val database = AppDatabase.getDatabase(this)
+        val expenseDao = database.expenseDao()
+        val incomeDao = database.incomeDao()
+        val categoryDao = database.categoryDao()
+        
         // Initialize Repositories
-        val transactionRepository = TransactionRepositoryImpl()
-        val categoryRepository = CategoryRepositoryImpl()
+        val transactionRepository = TransactionRepositoryImpl(expenseDao, incomeDao, categoryDao)
+        val categoryRepository = CategoryRepositoryImpl(categoryDao)
         
         // Initialize Use Cases
         val getExpensesUseCase = GetExpensesUseCase(transactionRepository)

@@ -35,7 +35,7 @@ import java.time.LocalDate
 fun IncomesDayGroup(
     date: LocalDate,
     dayIncomes: DayIncomes,
-    category: Category
+    category: Category? = null
 ) {
     val getTotalDayIncomeSum = dayIncomes.total
     val getTotalAmountAndSymbol =
@@ -75,7 +75,7 @@ fun IncomesDayGroup(
             dayIncomes.incomes.forEach { income ->
                 IncomeRow(
                     income = income,
-                    category = category,
+                    category = income.category ?: category,
                     recurrence = income.recurrence,
                     date = income.date,
                     amount = income.amount,

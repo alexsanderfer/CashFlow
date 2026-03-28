@@ -6,8 +6,9 @@
 
 package io.alexsander.cashflow.data.repository
 
-import io.alexsander.cashflow.data.datasource.local.mockExpenses
-import io.alexsander.cashflow.data.datasource.local.mockIncomes
+import io.alexsander.cashflow.data.datasource.local.CategoryDao
+import io.alexsander.cashflow.data.datasource.local.ExpenseDao
+import io.alexsander.cashflow.data.datasource.local.IncomeDao
 import io.alexsander.cashflow.domain.model.Category
 import io.alexsander.cashflow.domain.model.Expense
 import io.alexsander.cashflow.domain.model.Income
@@ -15,17 +16,38 @@ import io.alexsander.cashflow.domain.model.Recurrence
 import io.alexsander.cashflow.domain.repository.CategoryRepository
 import io.alexsander.cashflow.domain.repository.TransactionRepository
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
-class TransactionRepositoryImpl : TransactionRepository {
-    private val _expenses = MutableStateFlow(mockExpenses)
-    private val _incomes = MutableStateFlow(mockIncomes)
+class TransactionRepositoryImpl(
+    private val expenseDao: ExpenseDao,
+    private val incomeDao: IncomeDao,
+    private val categoryDao: CategoryDao
+) : TransactionRepository {
+
+    private fun <T> Flow<List<T>>.withCategories(
+        categoryFetcher: suspend (Long) -> Category?
+    ): Flow<List<T>> where T : Any {
+        return this.map { items ->
+            items.forEach { item ->
+                if (item is Expense) {
+                    item.categoryId?.let { id ->
+                        item.category = categoryFetcher(id)
+                    }
+                } else if (item is Income) {
+                    item.categoryId?.let { id ->
+                        item.category = categoryFetcher(id)
+                    }
+                }
+            }
+            items
+        }
+    }
 
     override fun getExpenses(recurrence: Recurrence): Flow<List<Expense>> {
-        return _expenses.map { expenses ->
+        return getAllExpenses().map { expenses ->
             val today = LocalDate.now()
             expenses.filter { expense ->
                 when (recurrence) {
@@ -40,7 +62,7 @@ class TransactionRepositoryImpl : TransactionRepository {
     }
 
     override fun getIncomes(recurrence: Recurrence): Flow<List<Income>> {
-        return _incomes.map { incomes ->
+        return getAllIncomes().map { incomes ->
             val today = LocalDate.now()
             incomes.filter { income ->
                 when (recurrence) {
@@ -54,31 +76,44 @@ class TransactionRepositoryImpl : TransactionRepository {
         }
     }
 
-    override fun getAllExpenses(): Flow<List<Expense>> = _expenses
+    override fun getAllExpenses(): Flow<List<Expense>> {
+        return combine(expenseDao.getAllExpenses(), categoryDao.getAllCategories()) { expenses, categories ->
+            expenses.forEach { expense ->
+                expense.category = categories.find { it.id == expense.categoryId }
+            }
+            expenses
+        }
+    }
 
-    override fun getAllIncomes(): Flow<List<Income>> = _incomes
+    override fun getAllIncomes(): Flow<List<Income>> {
+        return combine(incomeDao.getAllIncomes(), categoryDao.getAllCategories()) { incomes, categories ->
+            incomes.forEach { income ->
+                income.category = categories.find { it.id == income.categoryId }
+            }
+            incomes
+        }
+    }
 
     override suspend fun addExpense(expense: Expense) {
-        _expenses.value = _expenses.value + expense
+        expenseDao.insertExpense(expense)
     }
 
     override suspend fun addIncome(income: Income) {
-        _incomes.value = _incomes.value + income
+        incomeDao.insertIncome(income)
     }
 }
 
-class CategoryRepositoryImpl : CategoryRepository {
-    private val _categories = MutableStateFlow(
-        (mockExpenses.map { it.category } + mockIncomes.map { it.category }).distinctBy { it.name }
-    )
+class CategoryRepositoryImpl(
+    private val categoryDao: CategoryDao
+) : CategoryRepository {
 
-    override fun getCategories(): Flow<List<Category>> = _categories
+    override fun getCategories(): Flow<List<Category>> = categoryDao.getAllCategories()
 
     override suspend fun addCategory(category: Category) {
-        _categories.value = _categories.value + category
+        categoryDao.insertCategory(category)
     }
 
     override suspend fun deleteCategory(category: Category) {
-        _categories.value = _categories.value.filter { it.name != category.name }
+        categoryDao.deleteCategory(category)
     }
 }

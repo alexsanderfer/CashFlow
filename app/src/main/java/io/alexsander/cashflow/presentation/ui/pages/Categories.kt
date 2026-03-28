@@ -11,10 +11,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,7 +20,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -68,7 +65,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -79,13 +75,11 @@ import com.godaddy.android.colorpicker.HsvColor
 import com.godaddy.android.colorpicker.harmony.ColorHarmonyMode
 import com.godaddy.android.colorpicker.harmony.HarmonyColorPicker
 import io.alexsander.cashflow.R
+import io.alexsander.cashflow.domain.model.Category
 import io.alexsander.cashflow.presentation.ui.components.CustomDialog
 import io.alexsander.cashflow.presentation.ui.components.ModernBackButton
 import io.alexsander.cashflow.presentation.ui.components.ModernLargeTopAppBar
 import io.alexsander.cashflow.presentation.ui.components.UnstyledTextField
-import io.alexsander.cashflow.domain.model.Category
-import io.alexsander.cashflow.presentation.ui.theme.CashFlowTheme
-import io.alexsander.cashflow.presentation.ui.theme.Shapes
 import io.alexsander.cashflow.presentation.viewmodel.CategoriesViewModel
 
 @ExperimentalMaterial3Api
@@ -495,4 +489,3 @@ fun Categories(
         }
     )
 }
-

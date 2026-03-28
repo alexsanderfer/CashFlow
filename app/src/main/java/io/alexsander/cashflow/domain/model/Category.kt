@@ -7,10 +7,25 @@
 package io.alexsander.cashflow.domain.model
 
 import androidx.compose.ui.graphics.Color
-import kotlin.random.Random
+import androidx.compose.ui.graphics.toArgb
+import androidx.room.Entity
+import androidx.room.PrimaryKey
 
-data class Category(
-    val id: Int = Random.nextInt(),
-    val name: String,
-    val color: Color
-)
+@Entity(tableName = "categories")
+class Category() {
+    @PrimaryKey(autoGenerate = true)
+    var id: Long = 0
+    var name: String = ""
+    var colorInt: Int = Color.Black.toArgb()
+
+    var color: Color
+        get() = Color(colorInt)
+        set(value) {
+            colorInt = value.toArgb()
+        }
+
+    constructor(name: String, color: Color) : this() {
+        this.name = name
+        this.color = color
+    }
+}

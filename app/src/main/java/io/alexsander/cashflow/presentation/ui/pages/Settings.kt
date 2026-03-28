@@ -1,3 +1,9 @@
+/*
+ * Copyright (c) 2025. Created by Alexsander at 11/4. All rights reserved.
+ * GitHub: https://github.com/alexsanderfer/
+ * Portfolio: https://alexsanderfer.netlify.app/
+ */
+
 package io.alexsander.cashflow.presentation.ui.pages
 
 import androidx.compose.foundation.layout.Column
@@ -18,6 +24,7 @@ import androidx.compose.material.icons.filled.ContactSupport
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Feedback
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.Button
@@ -49,10 +56,14 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import io.alexsander.cashflow.R
+import io.alexsander.cashflow.data.datasource.local.AppDatabase
 import io.alexsander.cashflow.presentation.navigation.CategoriesRoute
+import io.alexsander.cashflow.presentation.navigation.LanguageRoute
 import io.alexsander.cashflow.presentation.ui.components.CustomDialog
 import io.alexsander.cashflow.presentation.ui.components.ModernLargeTopAppBar
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -202,18 +213,19 @@ fun AccountOptionsUI(onAccountItemClick: () -> Unit, onPremiumClick: () -> Unit)
 
 @Composable
 fun GeneralOptionsUI(navController: NavController) {
+    val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     var deleteDataConfirmationDialog by remember { mutableStateOf(false) }
-
-
+    
     val eraseAllData: () -> Unit = {
         coroutineScope.launch {
-            // TODO: Implement erase all data functionality
-
+            withContext(Dispatchers.IO) {
+                val db = AppDatabase.getDatabase(context)
+                db.clearAllTables()
+            }
             deleteDataConfirmationDialog = false
         }
     }
-
 
     Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
         Text(
@@ -228,6 +240,15 @@ fun GeneralOptionsUI(navController: NavController) {
             subText = stringResource(R.string.categories),
             onClick = { navController.navigate(CategoriesRoute) }
         )
+
+        // Language
+        SettingsItem(
+            icon = Icons.Default.Language,
+            mainText = stringResource(R.string.language),
+            subText = stringResource(R.string.settings_customization_subtitle),
+            onClick = { navController.navigate(LanguageRoute) }
+        )
+
         //Notifications TODO: Add notifications?
         /*SettingsItem(
             icon = Icons.Default.Notifications,
@@ -251,26 +272,23 @@ fun GeneralOptionsUI(navController: NavController) {
             subText = stringResource(R.string.settings_delete_data_subtitle),
             iconColor = MaterialTheme.colorScheme.error,
             onClick = {
-                // TODO: Implement delete data functionality
-                // Show a AlertDialog, ask for confirmation
-                // Explain that cannot be undone, since all data is local and not in cloud
                 deleteDataConfirmationDialog = true
-                // Call the deleteData function as coroutine, delete all the data from db
-                // then call the ViewModels to update the UI... or something like that
             }
         )
     }
 
     if (deleteDataConfirmationDialog) {
         CustomDialog(
-            title = "Delete Data",
+            title = stringResource(R.string.settings_delete_data),
             description = {
                 Text(
-                    text = stringResource(R.string.settings_delete_data_subtitle),
+                    text = stringResource(R.string.settings_delete_data_dialog),
                 )
             },
             onDismiss = { deleteDataConfirmationDialog = false },
-            onConfirm = { eraseAllData() }
+            onConfirm = { eraseAllData() },
+            confirmText = "Erase",
+            cancelText = "Cancel"
         )
     }
 }
