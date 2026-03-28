@@ -148,7 +148,7 @@ fun Categories(
                             }
                             Spacer(modifier = Modifier.height(24.dp))
                             Text(
-                                text = "No categories yet",
+                                text = stringResource(R.string.no_categories),
                                 style = MaterialTheme.typography.titleLarge.copy(
                                     fontWeight = FontWeight.Bold,
                                     letterSpacing = 0.5.sp
@@ -157,7 +157,7 @@ fun Categories(
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "Keep your finances organized by adding your first category below",
+                                text = stringResource(R.string.no_categories_subtitle),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -287,14 +287,13 @@ fun Categories(
                         }
 
                         categoryPendingDeletion?.let { candidate ->
-                            val warningText = "This action cannot be undone"
                             val categoryName = candidate.name
                             CustomDialog(
-                                title = "Delete ${candidate.name}?",
+                                title = stringResource(R.string.delete_category_title, candidate.name),
                                 description = {
                                     Text(
                                         text = buildAnnotatedString {
-                                            append("Are you sure you want to delete ")
+                                            append(stringResource(R.string.delete_category_confirmation_prefix))
                                             withStyle(
                                                 SpanStyle(
                                                     fontWeight = FontWeight.Bold,
@@ -303,23 +302,15 @@ fun Categories(
                                             ) {
                                                 append(categoryName)
                                             }
-                                            append("? ")
-                                            withStyle(
-                                                SpanStyle(
-                                                    color = MaterialTheme.colorScheme.error,
-                                                    fontWeight = FontWeight.Bold
-                                                )
-                                            ) {
-                                                append(warningText)
-                                            }
+                                            append(stringResource(R.string.delete_category_confirmation_suffix))
                                         },
                                         style = MaterialTheme.typography.bodyMedium
                                     )
                                 },
                                 icon = Icons.Outlined.Delete,
                                 iconTint = MaterialTheme.colorScheme.error,
-                                confirmText = "Delete",
-                                cancelText = "Cancel",
+                                confirmText = stringResource(R.string.delete_action),
+                                cancelText = stringResource(R.string.cancel_action),
                                 onConfirm = {
                                     viewModel.deleteCategory(candidate)
                                     categoryPendingDeletion = null
@@ -348,7 +339,7 @@ fun Categories(
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                 ) {
                                     Text(
-                                        text = "Choose Color",
+                                        text = stringResource(R.string.choose_color),
                                         style = MaterialTheme.typography.titleLarge.copy(
                                             fontWeight = FontWeight.Bold
                                         ),
@@ -371,7 +362,7 @@ fun Categories(
                                         onClick = viewModel::hideColorPicker,
                                         modifier = Modifier.align(Alignment.End)
                                     ) {
-                                        Text("Done")
+                                        Text(stringResource(R.string.done_action))
                                     }
                                 }
                             }
@@ -422,7 +413,7 @@ fun Categories(
                             onValueChange = viewModel::setNewCategoryName,
                             placeholder = {
                                 Text(
-                                    "New category...",
+                                    stringResource(R.string.new_category_placeholder),
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                                 )

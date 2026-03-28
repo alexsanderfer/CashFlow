@@ -6,17 +6,21 @@
 
 package io.alexsander.cashflow.presentation.ui.components.utils
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import io.alexsander.cashflow.R
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
-fun LocalDate.formatDay(): String? {
+@Composable
+fun LocalDate.formatDay(): String {
     val today = LocalDate.now()
     val yesterday = today.minusDays(1)
 
     return when {
-        this.isEqual(today) -> "Today"
-        this.isEqual(yesterday) -> "Yesterday"
+        this.isEqual(today) -> stringResource(R.string.today)
+        this.isEqual(yesterday) -> stringResource(R.string.yesterday)
         this.year != today.year -> this.format(DateTimeFormatter.ofPattern("EEEE, dd MMMM yyyy"))
         else -> this.format(DateTimeFormatter.ofPattern("EEEE, dd MMM"))
     }

@@ -10,6 +10,7 @@ import GlassmorphismDropdownMenu
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import io.alexsander.cashflow.domain.model.Recurrence
@@ -27,16 +28,18 @@ fun FilterDropdownMenu(
         Recurrence.WEEKLY,
         Recurrence.MONTHLY,
     )
+    val recurrenceLabels = recurrences.map { stringResource(it.targetRes) }
 
     GlassmorphismDropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
-        items = recurrences.map { it.target },
+        items = recurrenceLabels,
         itemColors = List(recurrences.size) { Color.Transparent },
         selectedItem = selectedItem,
         onItemSelected = { selectedName ->
-            recurrences.find { it.target == selectedName }?.let {
-                onItemClick(it)
+            val index = recurrenceLabels.indexOf(selectedName)
+            if (index != -1) {
+                onItemClick(recurrences[index])
             }
         },
         offset = offset

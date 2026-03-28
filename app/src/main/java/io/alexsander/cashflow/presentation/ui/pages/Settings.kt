@@ -24,7 +24,6 @@ import androidx.compose.material.icons.filled.ContactSupport
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Feedback
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.Button
@@ -58,7 +57,6 @@ import androidx.navigation.compose.rememberNavController
 import io.alexsander.cashflow.R
 import io.alexsander.cashflow.data.datasource.local.AppDatabase
 import io.alexsander.cashflow.presentation.navigation.CategoriesRoute
-import io.alexsander.cashflow.presentation.navigation.LanguageRoute
 import io.alexsander.cashflow.presentation.ui.components.CustomDialog
 import io.alexsander.cashflow.presentation.ui.components.ModernLargeTopAppBar
 import kotlinx.coroutines.Dispatchers
@@ -239,14 +237,6 @@ fun GeneralOptionsUI(navController: NavController) {
             mainText = stringResource(R.string.categories),
             subText = stringResource(R.string.categories),
             onClick = { navController.navigate(CategoriesRoute) }
-        )
-
-        // Language
-        SettingsItem(
-            icon = Icons.Default.Language,
-            mainText = stringResource(R.string.language),
-            subText = stringResource(R.string.settings_customization_subtitle),
-            onClick = { navController.navigate(LanguageRoute) }
         )
 
         //Notifications TODO: Add notifications?

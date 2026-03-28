@@ -99,6 +99,9 @@ fun Add(
         addViewModel.setTransactionType(initialTransactionType)
     }
 
+    val expenseSubmittedMsg = stringResource(R.string.expense_submitted)
+    val incomeSubmittedMsg = stringResource(R.string.income_submitted)
+
     AddContent(
         modifier = modifier,
         state = state,
@@ -120,7 +123,7 @@ fun Add(
             addViewModel.submitTransaction()
             Toast.makeText(
                 context,
-                "${if (state.transactionType == TransactionType.EXPENSE) "Expense" else "Income"} submitted",
+                if (state.transactionType == TransactionType.EXPENSE) expenseSubmittedMsg else incomeSubmittedMsg,
                 Toast.LENGTH_SHORT
             ).show()
             navController.popBackStack() // Navigate back after submission
@@ -157,7 +160,7 @@ private fun AddContent(
     Scaffold(
         topBar = {
             ModernLargeTopAppBar(
-                title = stringResource(R.string.add_expense),
+                title = stringResource(R.string.add_transaction_title),
                 navigationIcon = {
                     ModernBackButton(
                         onClick = onBackClick,
@@ -184,8 +187,8 @@ private fun AddContent(
                 onTabSelected = onTransactionTypeChange,
                 tabLabel = { type ->
                     when (type) {
-                        TransactionType.EXPENSE -> "Expenses"
-                        TransactionType.INCOME -> "Incomes"
+                        TransactionType.EXPENSE -> stringResource(R.string.expenses)
+                        TransactionType.INCOME -> stringResource(R.string.incomes)
                     }
                 }
             )
@@ -200,7 +203,7 @@ private fun AddContent(
             ) {
 
                 CustomTextField(
-                    label = "Amount",
+                    label = stringResource(R.string.amount_label),
                     value = state.amount,
                     onValueChange = onAmountChange,
                     placeholder = { Text("0.00") },
@@ -211,7 +214,7 @@ private fun AddContent(
                 )
 
                 CustomTextField(
-                    label = "Recurrence",
+                    label = stringResource(R.string.recurrence_label),
                     content = {
                         Box(
                             modifier = Modifier.fillMaxSize(),
@@ -260,7 +263,7 @@ private fun AddContent(
                 )
 
                 // Date field
-                CustomTextField(label = "Date", content = {
+                CustomTextField(label = stringResource(R.string.date_label), content = {
                     Box(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.CenterStart
@@ -280,7 +283,7 @@ private fun AddContent(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
+                              ) {
                                 Text(
                                     text = convertMillisToLocalizedDate(selectedDateMillis),
                                     style = MaterialTheme.typography.bodyLarge
@@ -309,17 +312,17 @@ private fun AddContent(
                 })
 
                 CustomTextField(
-                    label = "Note",
+                    label = stringResource(R.string.note_label),
                     value = state.note,
                     onValueChange = onNoteChange,
-                    placeholder = { Text("Leave some notes") },
+                    placeholder = { Text(stringResource(R.string.note_placeholder)) },
                     keyboardOptions = KeyboardOptions(
                         imeAction = ImeAction.Done
                     )
                 )
 
                 CustomTextField(
-                    label = "Category",
+                    label = stringResource(R.string.category_label),
                     content = {
                         Box(
                             modifier = Modifier.fillMaxSize(),
@@ -348,7 +351,7 @@ private fun AddContent(
                                         Spacer(modifier = Modifier.width(12.dp))
                                     }
                                     Text(
-                                        text = state.category?.name ?: "Select a category",
+                                        text = state.category?.name ?: stringResource(R.string.select_category),
                                         style = MaterialTheme.typography.bodyLarge,
                                         modifier = Modifier.weight(1f)
                                     )
@@ -368,7 +371,7 @@ private fun AddContent(
                             items = categories,
                             // use Category.color directly when available (list may be empty)
                             itemColors = categories.map { it.color },
-                            selectedItem = state.category?.name ?: "Select a category",
+                            selectedItem = state.category?.name ?: stringResource(R.string.select_category),
                             onItemSelected = { selectedCategory: Category ->
                                 onCategoryChange(selectedCategory)
                                 categoryMenuOpened = false
@@ -397,8 +400,8 @@ private fun AddContent(
             ) {
                 Text(
                     text = when (state.transactionType) {
-                        TransactionType.EXPENSE -> "Submit expense"
-                        TransactionType.INCOME -> "Submit income"
+                        TransactionType.EXPENSE -> stringResource(R.string.submit_expense)
+                        TransactionType.INCOME -> stringResource(R.string.submit_income)
                     },
                     style = MaterialTheme.typography.labelLarge
                 )

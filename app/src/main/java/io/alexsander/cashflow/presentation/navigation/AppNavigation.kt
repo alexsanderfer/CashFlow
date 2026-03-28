@@ -25,7 +25,6 @@ import io.alexsander.cashflow.presentation.ui.pages.Add
 import io.alexsander.cashflow.presentation.ui.pages.Categories
 import io.alexsander.cashflow.presentation.ui.pages.Expense
 import io.alexsander.cashflow.presentation.ui.pages.Income
-import io.alexsander.cashflow.presentation.ui.pages.LanguageSelectorScreen
 import io.alexsander.cashflow.presentation.ui.pages.ProfileScreen
 import io.alexsander.cashflow.presentation.ui.pages.Reports
 import io.alexsander.cashflow.presentation.ui.pages.SettingsScreen
@@ -42,7 +41,7 @@ fun AppNavigation(
     NavHost(
         navController = navController,
         startDestination = MainApp,
-        modifier = modifier
+        modifier = Modifier
     ) {
         composable<MainApp> {
             MainAppContainer(
@@ -78,9 +77,6 @@ fun AppNavigation(
             ProfileScreen(navController = navController)
         }
 
-        composable<LanguageRoute> {
-            LanguageSelectorScreen(navController = navController)
-        }
     }
 }
 

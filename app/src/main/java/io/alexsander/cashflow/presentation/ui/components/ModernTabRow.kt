@@ -23,7 +23,7 @@ fun <T> ModernTabRow(
     tabs: List<T>,
     selectedTab: T,
     onTabSelected: (T) -> Unit,
-    tabLabel: (T) -> String,
+    tabLabel: @Composable (T) -> String,
     modifier: Modifier = Modifier
 ) {
     Surface(

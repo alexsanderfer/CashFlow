@@ -8,7 +8,7 @@
     <string name="app_name">CashFlow</string>
     <string name="expenses">Despesas</string>
     <string name="reports">Relatórios</string>
-    <string name="add_expense">Adicionar</string>
+    <string name="add">Adicionar</string>
     <string name="settings">Configurações</string>
     <string name="incomes">Receitas</string>
     <string name="categories">Categorias</string>
@@ -18,6 +18,32 @@
     <string name="edit_profile">Editar perfil</string>
     <string name="dark_mode">Modo escuro</string>
     <string name="logout">Sair</string>
+
+    <!-- Add Transaction Screen -->
+    <string name="add_transaction_title">Adicionar Transação</string>
+    <string name="amount_label">Valor</string>
+    <string name="recurrence_label">Recorrência</string>
+    <string name="date_label">Data</string>
+    <string name="note_label">Nota</string>
+    <string name="note_placeholder">Deixe algumas notas</string>
+    <string name="category_label">Categoria</string>
+    <string name="select_category">Selecione uma categoria</string>
+    <string name="submit_expense">Enviar despesa</string>
+    <string name="submit_income">Enviar receita</string>
+    <string name="expense_submitted">Despesa enviada</string>
+    <string name="income_submitted">Receita enviada</string>
+
+    <!-- Categories Screen -->
+    <string name="no_categories">Nenhuma categoria ainda</string>
+    <string name="no_categories_subtitle">Mantenha suas finanças organizadas adicionando a sua primeira categoria abaixo</string>
+    <string name="delete_category_title">Excluir %1$s&#63;</string>
+    <string name="delete_category_confirmation_prefix">Tem certeza de que deseja excluir </string>
+    <string name="delete_category_confirmation_suffix">Esta ação não pode ser desfeita</string>
+    <string name="delete_action">Excluir</string>
+    <string name="cancel_action">Cancelar</string>
+    <string name="new_category_placeholder">Nova categoria…</string>
+    <string name="choose_color">Escolher Cor</string>
+    <string name="done_action">Concluído</string>
 
     <!-- Settings Screen -->
     <string name="settings_title">Configurações</string>
@@ -48,14 +74,19 @@
     <string name="settings_delete_data_subtitle">Esta ação não pode ser desfeita</string>
     <string name="settings_delete_data_dialog">Isso apagará todos os seus dados; esta ação é irreversível. Todos os dados são armazenados localmente no seu dispositivo.</string>
 
-    <!-- Language Selection -->
-    <string name="language">Idioma</string>
-    <string name="select_language">Selecionar Idioma</string>
-    <string name="ai_translation_notice">Nota: Estas traduções são geradas por IA e podem conter erros.</string>
-    <string name="lang_en">Inglês</string>
-    <string name="lang_pt_br">Português (Brasil)</string>
-    <string name="lang_es">Espanhol</string>
-    <string name="lang_it">Italiano</string>
-    <string name="lang_de">Alemão</string>
-    <string name="lang_nl">Holandês</string>
+    <string name="total_for">Total em:</string>
+    <string name="today">Hoje</string>
+    <string name="yesterday">Ontem</string>
+    <string name="select_recurrence">Selecione a recorrência</string>
+
+    <!-- Recurrence -->
+    <string name="recurrence_none">Nenhuma</string>
+    <string name="recurrence_daily">Diária</string>
+    <string name="recurrence_weekly">Semanal</string>
+    <string name="recurrence_monthly">Mensal</string>
+    <string name="recurrence_yearly">Anual</string>
+    <string name="recurrence_this_week">Esta semana</string>
+    <string name="recurrence_this_month">Este mês</string>
+    <string name="recurrence_this_year">Este ano</string>
+    <string name="avg_day">Média/Dia</string>
 </resources>

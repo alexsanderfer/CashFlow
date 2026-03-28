@@ -113,6 +113,11 @@ fun Reports(
     pageContent: @Composable (Int) -> Unit
 ) {
     val recurrences = listOf(WEEKLY, MONTHLY, YEARLY)
+    val recurrenceLabels = mutableListOf<String>()
+    for (recurrence in recurrences) {
+        recurrenceLabels.add(stringResource(recurrence.genericTargetRes))
+    }
+
     val pagerState = rememberPagerState(pageCount = { 52 })
 
     Scaffold(
@@ -132,11 +137,12 @@ fun Reports(
                             GlassmorphismDropdownMenu(
                                 expanded = reportsState.recurrenceMenuOpened,
                                 onDismissRequest = onCloseRecurrenceMenu,
-                                items = recurrences.map { it.genericTarget },
-                                selectedItem = reportsState.recurrence.genericTarget,
+                                items = recurrenceLabels,
+                                selectedItem = stringResource(reportsState.recurrence.genericTargetRes),
                                 onItemSelected = { selectedName ->
-                                    recurrences.find { it.genericTarget == selectedName }?.let {
-                                        onRecurrenceSelected(it)
+                                    val index = recurrenceLabels.indexOf(selectedName)
+                                    if (index != -1) {
+                                        onRecurrenceSelected(recurrences[index])
                                     }
                                     onCloseRecurrenceMenu()
                                 },
@@ -150,7 +156,10 @@ fun Reports(
                     selectedTab = reportsState.selectedTab,
                     onTabSelected = onTabSelected,
                     tabLabel = { type ->
-                        type.name.lowercase().replaceFirstChar { it.uppercase() }
+                        when (type) {
+                            TransactionType.EXPENSE -> stringResource(R.string.expenses)
+                            TransactionType.INCOME -> stringResource(R.string.incomes)
+                        }
                     }
                 )
             }
@@ -206,7 +215,7 @@ fun ReportPage(
                 }
             }
             Column(horizontalAlignment = Alignment.End) {
-                Text("Avg/Day", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.avg_day), style = MaterialTheme.typography.titleSmall)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(currencySymbol, style = MaterialTheme.typography.bodySmall)
                     Spacer(modifier = Modifier.width(4.dp))

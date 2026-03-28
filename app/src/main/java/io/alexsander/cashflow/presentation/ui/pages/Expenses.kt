@@ -87,7 +87,7 @@ fun Expense(
                 horizontalArrangement = Arrangement.Center
             ) {
                 Text(
-                    text = "Total for:",
+                    text = stringResource(R.string.total_for),
                     style = MaterialTheme.typography.headlineMedium,
                 )
                 Spacer(modifier = Modifier.width(8.dp))
@@ -115,7 +115,7 @@ fun Expense(
                         )
                         Icon(
                             painter = painterResource(R.drawable.ic_chevron_up_and_down),
-                            contentDescription = "Select Recurrence",
+                            contentDescription = stringResource(R.string.select_recurrence),
                             tint = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.size(16.dp)
                         )
@@ -134,7 +134,9 @@ fun Expense(
                 }
             }
             Row(
-                modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 32.dp),
                 horizontalArrangement = Arrangement.Center
             ) {
                 Text(
