@@ -16,11 +16,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -34,7 +37,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -73,7 +75,9 @@ import io.alexsander.cashflow.presentation.viewmodel.AddScreenState
 import io.alexsander.cashflow.presentation.viewmodel.AddViewModel
 import io.alexsander.cashflow.presentation.viewmodel.CategoriesViewModel
 import io.alexsander.cashflow.utils.convertMillisToLocalizedDate
-import java.util.Calendar
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -102,6 +106,12 @@ fun Add(
         onTransactionTypeChange = addViewModel::setTransactionType,
         onAmountChange = addViewModel::setAmount,
         onRecurrenceChange = addViewModel::setRecurrence,
+        onDateChange = { millis ->
+            val date = Instant.ofEpochMilli(millis)
+                .atZone(ZoneId.systemDefault())
+                .toLocalDate()
+            addViewModel.setDate(date)
+        },
         onNoteChange = addViewModel::setNote,
         onCategoryChange = addViewModel::setCategory,
         onBackClick = { navController.popBackStack() },
@@ -113,6 +123,7 @@ fun Add(
                 "${if (state.transactionType == TransactionType.EXPENSE) "Expense" else "Income"} submitted",
                 Toast.LENGTH_SHORT
             ).show()
+            navController.popBackStack() // Navigate back after submission
         }
     )
 }
@@ -126,6 +137,7 @@ private fun AddContent(
     onTransactionTypeChange: (TransactionType) -> Unit,
     onAmountChange: (String) -> Unit,
     onRecurrenceChange: (Recurrence) -> Unit,
+    onDateChange: (Long) -> Unit,
     onNoteChange: (String) -> Unit,
     onCategoryChange: (Category) -> Unit,
     onBackClick: () -> Unit,
@@ -139,10 +151,8 @@ private fun AddContent(
 
     var showDatePicker by remember { mutableStateOf(false) }
 
-    // Converter LocalDate para millis para o DatePicker (usamos selectedDate abaixo)
-    val calendar = Calendar.getInstance()
-    val currentDate = calendar.timeInMillis
-    var selectedDate by remember { mutableLongStateOf(currentDate) }
+    // Convert LocalDate from state to millis for the DatePicker
+    val selectedDateMillis = state.date.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
 
     Scaffold(
         topBar = {
@@ -157,7 +167,11 @@ private fun AddContent(
         },
     ) { innerPadding ->
         Column(
-            modifier = modifier.padding(innerPadding),
+            modifier = modifier
+                .padding(innerPadding)
+                .fillMaxSize()
+                .imePadding()
+                .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
@@ -192,7 +206,7 @@ private fun AddContent(
                     placeholder = { Text("0.00") },
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Decimal,
-                        imeAction = ImeAction.Done
+                        imeAction = ImeAction.Next
                     )
                 )
 
@@ -268,7 +282,7 @@ private fun AddContent(
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Text(
-                                    text = convertMillisToLocalizedDate(selectedDate),
+                                    text = convertMillisToLocalizedDate(selectedDateMillis),
                                     style = MaterialTheme.typography.bodyLarge
                                 )
                                 Icon(
@@ -282,9 +296,9 @@ private fun AddContent(
 
                         if (showDatePicker) {
                             DatePickerModal(
-                                initialDate = selectedDate,
+                                initialDate = selectedDateMillis,
                                 onDateSelected = { date ->
-                                    selectedDate = date
+                                    onDateChange(date)
                                     showDatePicker = false
                                 },
                                 onDismiss = { showDatePicker = false }
@@ -298,7 +312,10 @@ private fun AddContent(
                     label = "Note",
                     value = state.note,
                     onValueChange = onNoteChange,
-                    placeholder = { Text("Leave some notes") }
+                    placeholder = { Text("Leave some notes") },
+                    keyboardOptions = KeyboardOptions(
+                        imeAction = ImeAction.Done
+                    )
                 )
 
                 CustomTextField(
@@ -404,7 +421,8 @@ fun AddPreviewExpense() {
         recurrence = DAILY,
         note = "Grocery shopping",
         category = sampleCategory,
-        transactionType = TransactionType.EXPENSE
+        transactionType = TransactionType.EXPENSE,
+        date = LocalDate.now()
     )
 
     CashFlowTheme {
@@ -414,6 +432,7 @@ fun AddPreviewExpense() {
             onTransactionTypeChange = {},
             onAmountChange = {},
             onRecurrenceChange = {},
+            onDateChange = {},
             onNoteChange = {},
             onCategoryChange = {},
             onBackClick = {},
@@ -437,7 +456,8 @@ fun AddPreviewIncome() {
         recurrence = MONTHLY,
         note = "Monthly salary",
         category = sampleCategory,
-        transactionType = TransactionType.INCOME
+        transactionType = TransactionType.INCOME,
+        date = LocalDate.now()
     )
 
     CashFlowTheme {
@@ -447,6 +467,7 @@ fun AddPreviewIncome() {
             onTransactionTypeChange = {},
             onAmountChange = {},
             onRecurrenceChange = {},
+            onDateChange = {},
             onNoteChange = {},
             onCategoryChange = {},
             onBackClick = {},

@@ -1,11 +1,6 @@
 package io.alexsander.cashflow.presentation.navigation
 
 import android.content.res.Configuration
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -13,12 +8,9 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import io.alexsander.cashflow.R
 import io.alexsander.cashflow.presentation.ui.theme.CashFlowTheme
 
@@ -68,33 +60,6 @@ fun BottomNavigationBar(
                 label = {
                     Text(text = stringResource(R.string.incomes))
                 }
-            )
-
-            NavigationBarItem(
-                selected = selectedPage::class == AddRoute::class,
-                onClick = {},
-                icon = {
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(MaterialTheme.colorScheme.onBackground)
-                            .padding(12.dp)
-                            .clickable(
-                                onClick = { onPageSelected(AddRoute(transactionType = selectedPage::class.java.simpleName)) }
-                            )
-                    ) {
-                        Icon(
-                            painter = painterResource(
-                                if (selectedPage::class == AddRoute::class)
-                                    R.drawable.ic_add_fill
-                                else
-                                    R.drawable.ic_add_fill
-                            ),
-                            contentDescription = stringResource(R.string.incomes),
-                            tint = MaterialTheme.colorScheme.surface
-                        )
-                    }
-                },
             )
 
             NavigationBarItem(

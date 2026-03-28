@@ -91,6 +91,7 @@ class AddViewModel(
     fun submitTransaction() {
         val amount = _uiState.value.amount.toDoubleOrNull() ?: return
         val category = _uiState.value.category ?: return
+        val transactionDate = _uiState.value.date
         
         viewModelScope.launch {
             if (_uiState.value.transactionType == TransactionType.EXPENSE) {
@@ -99,7 +100,7 @@ class AddViewModel(
                         amount = amount,
                         recurrence = _uiState.value.recurrence,
                         note = _uiState.value.note,
-                        date = _uiState.value.date.atTime(LocalTime.now()),
+                        date = transactionDate.atTime(LocalTime.now()),
                         categoryId = category.id
                     )
                 )
@@ -109,7 +110,7 @@ class AddViewModel(
                         amount = amount,
                         recurrence = _uiState.value.recurrence,
                         note = _uiState.value.note,
-                        date = _uiState.value.date.atTime(LocalTime.now()),
+                        date = transactionDate.atTime(LocalTime.now()),
                         categoryId = category.id
                     )
                 )

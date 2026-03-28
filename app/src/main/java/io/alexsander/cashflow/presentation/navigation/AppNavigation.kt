@@ -2,7 +2,12 @@ package io.alexsander.cashflow.presentation.navigation
 
 import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -99,18 +104,26 @@ fun MainAppContainer(
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = {
+                    val type = if (selectedPage == IncomesRoute) "INCOME" else "EXPENSE"
+                    rootNavController.navigate(AddRoute(transactionType = type))
+                },
+                containerColor = androidx.compose.material3.MaterialTheme.colorScheme.primary,
+                contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onPrimary
+            ) {
+                Icon(Icons.Default.Add, contentDescription = "Add")
+            }
+        },
         bottomBar = {
             BottomNavigationBar(
                 selectedPage = selectedPage,
                 onPageSelected = { newRoute ->
-                    if (newRoute is AddRoute) {
-                        rootNavController.navigate(newRoute)
-                    } else {
-                        bottomNavController.navigate(newRoute) {
-                            popUpTo(bottomNavController.graph.startDestinationId) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
+                    bottomNavController.navigate(newRoute) {
+                        popUpTo(bottomNavController.graph.startDestinationId) { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
                     }
                 }
             )
@@ -119,7 +132,7 @@ fun MainAppContainer(
         NavHost(
             navController = bottomNavController,
             startDestination = ExpensesRoute,
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize().padding(paddingValues)
         ) {
             composable<ExpensesRoute> {
                 Expense(
