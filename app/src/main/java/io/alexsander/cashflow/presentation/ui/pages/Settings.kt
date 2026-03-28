@@ -277,8 +277,8 @@ fun GeneralOptionsUI(navController: NavController) {
             },
             onDismiss = { deleteDataConfirmationDialog = false },
             onConfirm = { eraseAllData() },
-            confirmText = "Erase",
-            cancelText = "Cancel"
+            confirmText = stringResource(R.string.erase),
+            cancelText = stringResource(R.string.cancel)
         )
     }
 }

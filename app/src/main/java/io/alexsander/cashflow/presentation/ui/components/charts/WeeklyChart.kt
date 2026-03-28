@@ -39,8 +39,10 @@ fun WeeklyChart(
 ) {
     val groupedData: Map<String, Double> = if (expenses.isNotEmpty()) {
         expenses.groupByDayInWeek().mapValues { it.value.total }
-    } else {
+    } else if (incomes.isNotEmpty()) {
         incomes.groupByDayInWeek().mapValues { it.value.total }
+    } else {
+        emptyMap()
     }
     
     // Calculate a consistent max value for the background track

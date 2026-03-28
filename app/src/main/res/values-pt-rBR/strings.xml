@@ -80,6 +80,7 @@
     <string name="select_recurrence">Selecione a recorrência</string>
 
     <!-- Recurrence -->
+    <string name="none">Nenhum</string>
     <string name="recurrence_none">Nenhuma</string>
     <string name="recurrence_daily">Diária</string>
     <string name="recurrence_weekly">Semanal</string>
@@ -89,4 +90,7 @@
     <string name="recurrence_this_month">Este mês</string>
     <string name="recurrence_this_year">Este ano</string>
     <string name="avg_day">Média/Dia</string>
+    <string name="submit">Salvar</string>
+    <string name="erase">Apagar</string>
+    <string name="cancel">Cancelar</string>
 </resources>

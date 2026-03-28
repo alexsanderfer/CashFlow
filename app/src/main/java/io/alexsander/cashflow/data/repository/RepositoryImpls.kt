@@ -50,11 +50,12 @@ class TransactionRepositoryImpl(
         return getAllExpenses().map { expenses ->
             val today = LocalDate.now()
             expenses.filter { expense ->
+                val date = expense.date.toLocalDate()
                 when (recurrence) {
-                    Recurrence.DAILY -> expense.date.toLocalDate().isEqual(today)
-                    Recurrence.WEEKLY -> ChronoUnit.DAYS.between(expense.date.toLocalDate(), today) < 7
-                    Recurrence.MONTHLY -> expense.date.month == today.month && expense.date.year == today.year
-                    Recurrence.YEARLY -> expense.date.year == today.year
+                    Recurrence.DAILY -> date.isEqual(today)
+                    Recurrence.WEEKLY -> ChronoUnit.DAYS.between(date, today) in 0..6
+                    Recurrence.MONTHLY -> date.month == today.month && date.year == today.year
+                    Recurrence.YEARLY -> date.year == today.year
                     else -> true
                 }
             }
@@ -65,11 +66,12 @@ class TransactionRepositoryImpl(
         return getAllIncomes().map { incomes ->
             val today = LocalDate.now()
             incomes.filter { income ->
+                val date = income.date.toLocalDate()
                 when (recurrence) {
-                    Recurrence.DAILY -> income.date.toLocalDate().isEqual(today)
-                    Recurrence.WEEKLY -> ChronoUnit.DAYS.between(income.date.toLocalDate(), today) < 7
-                    Recurrence.MONTHLY -> income.date.month == today.month && income.date.year == today.year
-                    Recurrence.YEARLY -> income.date.year == today.year
+                    Recurrence.DAILY -> date.isEqual(today)
+                    Recurrence.WEEKLY -> ChronoUnit.DAYS.between(date, today) in 0..6
+                    Recurrence.MONTHLY -> date.month == today.month && date.year == today.year
+                    Recurrence.YEARLY -> date.year == today.year
                     else -> true
                 }
             }

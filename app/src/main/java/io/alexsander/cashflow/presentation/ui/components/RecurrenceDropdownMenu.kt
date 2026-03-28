@@ -19,29 +19,23 @@ import io.alexsander.cashflow.domain.model.Recurrence
 fun RecurrenceDropdownMenu(
     expanded: Boolean,
     onDismissRequest: () -> Unit,
-    items: List<String>,
-    selectedItem: String,
+    items: List<Recurrence>,
+    selectedItem: Recurrence,
     onItemClick: (Recurrence) -> Unit,
     offset: DpOffset = DpOffset(0.dp, 4.dp)
 ) {
-    val recurrences = listOf(
-        Recurrence.DAILY,
-        Recurrence.WEEKLY,
-        Recurrence.MONTHLY,
-        Recurrence.YEARLY
-    )
-    val recurrenceLabels = recurrences.map { stringResource(it.targetRes) }
+    val recurrenceLabels = items.map { stringResource(it.targetRes) }
 
     GlassmorphismDropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
         items = recurrenceLabels,
-        itemColors = List(recurrences.size) { Color.Transparent },
-        selectedItem = selectedItem,
+        itemColors = List(items.size) { Color.Transparent },
+        selectedItem = stringResource(selectedItem.targetRes),
         onItemSelected = { selectedName ->
             val index = recurrenceLabels.indexOf(selectedName)
             if (index != -1) {
-                onItemClick(recurrences[index])
+                onItemClick(items[index])
             }
         },
         offset = offset

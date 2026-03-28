@@ -124,8 +124,8 @@ fun Income(
                     RecurrenceDropdownMenu(
                         expanded = recurrenceModalOpened,
                         onDismissRequest = { recurrenceModalOpened = false },
-                        items = recurrences.map { it.target },
-                        selectedItem = state.recurrence.target,
+                        items = recurrences,
+                        selectedItem = state.recurrence,
                         onItemClick = { recurrence ->
                             viewModel.setRecurrence(recurrence)
                             recurrenceModalOpened = false

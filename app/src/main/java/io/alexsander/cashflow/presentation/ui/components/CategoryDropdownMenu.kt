@@ -17,26 +17,24 @@ import io.alexsander.cashflow.domain.model.Category
 fun CategoryDropdownMenu(
     expanded: Boolean,
     onDismissRequest: () -> Unit,
-    items: List<Category>,
-    itemColors: List<Color>? = null,
-    selectedItem: String,
-    onItemSelected: (Category) -> Unit,
-    onAddNewCategory: () -> Unit,
+    categories: List<Category>,
+    onCategoryClick: (Category) -> Unit,
+    onAddCategoryClick: () -> Unit,
     offset: DpOffset = DpOffset(0.dp, 4.dp),
 ) {
     val addNewCategoryLabel = "Add New Category"
 
     // Map Category objects to names and colors expected by GlassmorphismDropdownMenu
-    val itemNames = if (items.isEmpty()) {
+    val itemNames = if (categories.isEmpty()) {
         listOf("No categories", addNewCategoryLabel)
     } else {
-        items.map { it.name } + addNewCategoryLabel
+        categories.map { it.name } + addNewCategoryLabel
     }
 
-    val colors = if (items.isEmpty()) {
+    val colors = if (categories.isEmpty()) {
         listOf(Color.Gray, Color.Transparent)
     } else {
-        (itemColors ?: items.map { it.color }) + Color.Transparent
+        categories.map { it.color } + Color.Transparent
     }
 
     GlassmorphismDropdownMenu(
@@ -44,18 +42,18 @@ fun CategoryDropdownMenu(
         onDismissRequest = onDismissRequest,
         items = itemNames,
         itemColors = colors,
-        selectedItem = selectedItem,
+        selectedItem = "", // It's not necessary to show selected item in this menu
         onItemSelected = { selectedName ->
             if (selectedName == addNewCategoryLabel) {
-                onAddNewCategory()
+                onAddCategoryClick()
                 return@GlassmorphismDropdownMenu
             }
 
-            if (items.isEmpty()) return@GlassmorphismDropdownMenu
+            if (categories.isEmpty()) return@GlassmorphismDropdownMenu
 
             // Convert selected name back to Category and invoke the provided callback
-            items.find { it.name == selectedName }?.let { selectedCategory ->
-                onItemSelected(selectedCategory)
+            categories.find { it.name == selectedName }?.let { selectedCategory ->
+                onCategoryClick(selectedCategory)
             }
         },
         offset = offset,

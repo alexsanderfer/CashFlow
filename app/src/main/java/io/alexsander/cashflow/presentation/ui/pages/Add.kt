@@ -42,13 +42,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -69,14 +67,12 @@ import io.alexsander.cashflow.presentation.ui.components.ModernLargeTopAppBar
 import io.alexsander.cashflow.presentation.ui.components.ModernTabRow
 import io.alexsander.cashflow.presentation.ui.components.RecurrenceDropdownMenu
 import io.alexsander.cashflow.presentation.ui.components.textfields.CustomTextField
-import io.alexsander.cashflow.presentation.ui.theme.CashFlowTheme
 import io.alexsander.cashflow.presentation.ui.theme.Shapes
 import io.alexsander.cashflow.presentation.viewmodel.AddScreenState
 import io.alexsander.cashflow.presentation.viewmodel.AddViewModel
 import io.alexsander.cashflow.presentation.viewmodel.CategoriesViewModel
 import io.alexsander.cashflow.utils.convertMillisToLocalizedDate
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneId
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -235,7 +231,7 @@ private fun AddContent(
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
                                     Text(
-                                        text = state.recurrence.name,
+                                        text = state.recurrence.nameLabel,
                                         style = MaterialTheme.typography.bodyLarge,
                                     )
                                     Icon(
@@ -251,8 +247,8 @@ private fun AddContent(
                         RecurrenceDropdownMenu(
                             expanded = recurrenceMenuOpened,
                             onDismissRequest = { recurrenceMenuOpened = false },
-                            items = recurrences.map { it.name },
-                            selectedItem = state.recurrence.name,
+                            items = recurrences,
+                            selectedItem = state.recurrence,
                             onItemClick = { selectedRecurrence ->
                                 onRecurrenceChange(selectedRecurrence)
                                 recurrenceMenuOpened = false
@@ -283,32 +279,84 @@ private fun AddContent(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.SpaceBetween
-                              ) {
+                            ) {
                                 Text(
                                     text = convertMillisToLocalizedDate(selectedDateMillis),
-                                    style = MaterialTheme.typography.bodyLarge
+                                    style = MaterialTheme.typography.bodyLarge,
                                 )
                                 Icon(
                                     painter = painterResource(R.drawable.callendar),
                                     contentDescription = "Select date",
-                                    modifier = Modifier.size(18.dp),
+                                    modifier = Modifier.size(20.dp),
+                                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                                )
+                            }
+                        }
+                    }
+                })
+
+                // Category field
+                CustomTextField(label = stringResource(R.string.category_label), content = {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.CenterStart
+                    ) {
+                        TextButton(
+                            onClick = { categoryMenuOpened = !categoryMenuOpened },
+                            modifier = Modifier.fillMaxSize(),
+                            shape = Shapes.large,
+                            colors = ButtonDefaults.textButtonColors(
+                                contentColor = MaterialTheme.colorScheme.onSurface
+                            ),
+                            contentPadding = PaddingValues(horizontal = 16.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    state.category?.let { category ->
+                                        Surface(
+                                            modifier = Modifier.size(12.dp),
+                                            shape = CircleShape,
+                                            color = category.color
+                                        ) {}
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        Text(
+                                            text = category.name,
+                                            style = MaterialTheme.typography.bodyLarge,
+                                        )
+                                    } ?: Text(
+                                        text = stringResource(R.string.select_category),
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                                    )
+                                }
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_chevron_up_and_down),
+                                    contentDescription = "Select category",
+                                    modifier = Modifier.size(16.dp),
                                     tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                                 )
                             }
                         }
 
-                        if (showDatePicker) {
-                            DatePickerModal(
-                                initialDate = selectedDateMillis,
-                                onDateSelected = { date ->
-                                    onDateChange(date)
-                                    showDatePicker = false
-                                },
-                                onDismiss = { showDatePicker = false }
-                            )
-                        }
+                        CategoryDropdownMenu(
+                            expanded = categoryMenuOpened,
+                            onDismissRequest = { categoryMenuOpened = false },
+                            categories = categories,
+                            onCategoryClick = { category ->
+                                onCategoryChange(category)
+                                categoryMenuOpened = false
+                            },
+                            onAddCategoryClick = {
+                                categoryMenuOpened = false
+                                onAddCategoryClick()
+                            },
+                            offset = DpOffset(16.dp, 4.dp)
+                        )
                     }
-
                 })
 
                 CustomTextField(
@@ -321,161 +369,38 @@ private fun AddContent(
                     )
                 )
 
-                CustomTextField(
-                    label = stringResource(R.string.category_label),
-                    content = {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.CenterStart
-                        ) {
-                            TextButton(
-                                onClick = { categoryMenuOpened = !categoryMenuOpened },
-                                modifier = Modifier.fillMaxSize(),
-                                shape = Shapes.large,
-                                colors = ButtonDefaults.textButtonColors(
-                                    contentColor = MaterialTheme.colorScheme.onSurface
-                                ),
-                                contentPadding = PaddingValues(horizontal = 16.dp)
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    // mostra a bolinha de cor apenas se houver categoria selecionada
-                                    state.category?.let { selectedCategory ->
-                                        Surface(
-                                            modifier = Modifier.size(12.dp),
-                                            shape = CircleShape,
-                                            color = selectedCategory.color
-                                        ) {}
-                                        Spacer(modifier = Modifier.width(12.dp))
-                                    }
-                                    Text(
-                                        text = state.category?.name ?: stringResource(R.string.select_category),
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    Icon(
-                                        painter = painterResource(R.drawable.ic_chevron_up_and_down),
-                                        contentDescription = "Select category",
-                                        modifier = Modifier.size(16.dp),
-                                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                                    )
-                                }
-                            }
-                        }
+                Spacer(modifier = Modifier.height(24.dp))
 
-                        CategoryDropdownMenu(
-                            expanded = categoryMenuOpened,
-                            onDismissRequest = { categoryMenuOpened = false },
-                            items = categories,
-                            // use Category.color directly when available (list may be empty)
-                            itemColors = categories.map { it.color },
-                            selectedItem = state.category?.name ?: stringResource(R.string.select_category),
-                            onItemSelected = { selectedCategory: Category ->
-                                onCategoryChange(selectedCategory)
-                                categoryMenuOpened = false
-                            },
-                            onAddNewCategory = {
-                                onAddCategoryClick()
-                                categoryMenuOpened = false
-                            },
-                            offset = DpOffset(16.dp, 4.dp)
-                        )
-                    }
-                )
-            }
+                Button(
+                    onClick = onSubmitClick,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp),
+                    shape = Shapes.large,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary
+                    ),
+                    enabled = state.amount.isNotEmpty() && state.category != null
+                ) {
+                    Text(
+                        text = stringResource(R.string.submit),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
 
-            // Submit button com texto dinâmico
-            Button(
-                modifier = Modifier
-                    .padding(16.dp)
-                    .fillMaxWidth(),
-                shape = Shapes.large,
-                onClick = onSubmitClick,
-                enabled = state.amount.isNotEmpty() &&
-                        state.amount != "0.00" &&
-                        state.amount != "0" &&
-                        state.category != null
-            ) {
-                Text(
-                    text = when (state.transactionType) {
-                        TransactionType.EXPENSE -> stringResource(R.string.submit_expense)
-                        TransactionType.INCOME -> stringResource(R.string.submit_income)
-                    },
-                    style = MaterialTheme.typography.labelLarge
-                )
+                Spacer(modifier = Modifier.height(16.dp))
             }
         }
-    }
-}
 
-@Preview(showBackground = true)
-@Composable
-fun AddPreviewExpense() {
-    val sampleCategory = Category(name = "Food", color = Color(0xFFE57373))
-    val sampleCategories = listOf(
-        sampleCategory,
-        Category(name = "Transport", color = Color(0xFF64B5F6)),
-        Category(name = "Shopping", color = Color(0xFF81C784))
-    )
-    val sampleState = AddScreenState(
-        amount = "123,45",
-        recurrence = DAILY,
-        note = "Grocery shopping",
-        category = sampleCategory,
-        transactionType = TransactionType.EXPENSE,
-        date = LocalDate.now()
-    )
-
-    CashFlowTheme {
-        AddContent(
-            state = sampleState,
-            categories = sampleCategories,
-            onTransactionTypeChange = {},
-            onAmountChange = {},
-            onRecurrenceChange = {},
-            onDateChange = {},
-            onNoteChange = {},
-            onCategoryChange = {},
-            onBackClick = {},
-            onAddCategoryClick = {},
-            onSubmitClick = {}
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun AddPreviewIncome() {
-    val sampleCategory = Category(name = "Salary", color = Color(0xFFE57373))
-    val sampleCategories = listOf(
-        sampleCategory,
-        Category(name = "Transport", color = Color(0xFF64B5F6)),
-        Category(name = "Shopping", color = Color(0xFF81C784))
-    )
-    val sampleState = AddScreenState(
-        amount = "1.234,56",
-        recurrence = MONTHLY,
-        note = "Monthly salary",
-        category = sampleCategory,
-        transactionType = TransactionType.INCOME,
-        date = LocalDate.now()
-    )
-
-    CashFlowTheme {
-        AddContent(
-            state = sampleState,
-            categories = sampleCategories,
-            onTransactionTypeChange = {},
-            onAmountChange = {},
-            onRecurrenceChange = {},
-            onDateChange = {},
-            onNoteChange = {},
-            onCategoryChange = {},
-            onBackClick = {},
-            onAddCategoryClick = {},
-            onSubmitClick = {}
-        )
+        if (showDatePicker) {
+            DatePickerModal(
+                initialDate = selectedDateMillis,
+                onDateSelected = { millis ->
+                    onDateChange(millis)
+                    showDatePicker = false
+                },
+                onDismiss = { showDatePicker = false }
+            )
+        }
     }
 }

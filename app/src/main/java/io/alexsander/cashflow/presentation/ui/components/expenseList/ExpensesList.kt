@@ -39,13 +39,13 @@ fun ExpensesList(
         itemsIndexed(
             ArrayList(groupedExpenses.keys),
             key = { _, date -> date }
-        ) { index, date ->
+        ) { _, date ->
             if (groupedExpenses[date] != null) {
                 ExpensesDayGroup(
                     date = date,
                     dayExpenses = groupedExpenses[date]!!,
                     expenses = expenses,
-                    category = expenses.getOrNull(index)?.category,
+                    category = groupedExpenses[date]!!.expenses.firstOrNull()?.category,
                 )
             }
         }
