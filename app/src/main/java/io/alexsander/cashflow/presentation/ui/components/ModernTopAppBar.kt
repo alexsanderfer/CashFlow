@@ -1,12 +1,27 @@
 package io.alexsander.cashflow.presentation.ui.components
 
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,7 +61,7 @@ private fun BaseModernAppBar(
     val titlePaddingBottom = lerp(16.dp, 18.dp, collapsedFraction)
 
     Box(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
             .height(currentHeight + WindowInsets.statusBars.asPaddingValues().calculateTopPadding())
             .glassEffect(
@@ -121,28 +136,8 @@ fun ModernLargeTopAppBar(
         actions = actions,
         scrollBehavior = scrollBehavior,
         accentColor = accentColor,
-        expandedHeight = 150.dp,
-        expandedFontSize = 34.sp
-    )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun ModernMediumTopAppBar(
-    title: String? = null,
-    navigationIcon: @Composable (() -> Unit)? = null,
-    actions: @Composable RowScope.() -> Unit = {},
-    scrollBehavior: TopAppBarScrollBehavior? = null,
-    accentColor: Color? = null
-) {
-    BaseModernAppBar(
-        title = title,
-        navigationIcon = navigationIcon,
-        actions = actions,
-        scrollBehavior = scrollBehavior,
-        accentColor = accentColor,
-        expandedHeight = 110.dp,
-        expandedFontSize = 26.sp
+        expandedHeight = 120.dp,
+        expandedFontSize = 32.sp
     )
 }
 
