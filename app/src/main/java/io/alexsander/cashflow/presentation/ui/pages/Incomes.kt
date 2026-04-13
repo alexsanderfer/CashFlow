@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import io.alexsander.cashflow.presentation.ui.components.common.CustomTopBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -49,9 +50,8 @@ import io.alexsander.cashflow.domain.model.Recurrence.DAILY
 import io.alexsander.cashflow.domain.model.Recurrence.MONTHLY
 import io.alexsander.cashflow.domain.model.Recurrence.WEEKLY
 import io.alexsander.cashflow.domain.model.Recurrence.YEARLY
-import io.alexsander.cashflow.presentation.ui.components.ModernLargeTopAppBar
-import io.alexsander.cashflow.presentation.ui.components.RecurrenceDropdownMenu
-import io.alexsander.cashflow.presentation.ui.components.incomeList.IncomesList
+import io.alexsander.cashflow.presentation.ui.components.inputs.RecurrenceDropdownMenu
+import io.alexsander.cashflow.presentation.ui.components.list.incomeList.IncomesList
 import io.alexsander.cashflow.presentation.ui.theme.CashFlowTheme
 import io.alexsander.cashflow.presentation.viewmodel.IncomesViewModel
 import io.alexsander.cashflow.utils.formatLocalizedAmount
@@ -70,7 +70,7 @@ fun Income(
 
     Scaffold(
         topBar = {
-            ModernLargeTopAppBar(
+            CustomTopBar(
                 title = stringResource(R.string.incomes),
             )
         },

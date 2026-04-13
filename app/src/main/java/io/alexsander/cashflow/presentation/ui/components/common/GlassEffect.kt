@@ -1,4 +1,4 @@
-package io.alexsander.cashflow.presentation.ui.components
+package io.alexsander.cashflow.presentation.ui.components.common
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border

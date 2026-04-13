@@ -8,7 +8,7 @@ import io.alexsander.cashflow.domain.model.Recurrence
 import io.alexsander.cashflow.domain.model.TransactionType
 import io.alexsander.cashflow.domain.usecase.GetAllExpensesUseCase
 import io.alexsander.cashflow.domain.usecase.GetAllIncomesUseCase
-import io.alexsander.cashflow.presentation.ui.components.utils.calculateDateRange
+import io.alexsander.cashflow.presentation.ui.components.common.utils.calculateDateRange
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

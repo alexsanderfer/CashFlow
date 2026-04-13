@@ -4,7 +4,7 @@
  * Portfolio: https://alexsanderfer.netlify.app/
  */
 
-package io.alexsander.cashflow.presentation.ui.components
+package io.alexsander.cashflow.presentation.ui.components.list
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,6 +22,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.alexsander.cashflow.domain.model.Category
 import io.alexsander.cashflow.domain.model.Recurrence
+import io.alexsander.cashflow.presentation.ui.components.common.CategoryBadge
 import io.alexsander.cashflow.presentation.ui.theme.CashFlowTheme
 import io.alexsander.cashflow.utils.formatLocalizedAmount
 import java.time.LocalDate

@@ -6,6 +6,7 @@
 
 package io.alexsander.cashflow.presentation.ui.pages
 
+import io.alexsander.cashflow.presentation.ui.components.common.CustomTopBar
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -32,6 +33,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -57,8 +59,7 @@ import androidx.navigation.compose.rememberNavController
 import io.alexsander.cashflow.R
 import io.alexsander.cashflow.data.datasource.local.AppDatabase
 import io.alexsander.cashflow.presentation.navigation.CategoriesRoute
-import io.alexsander.cashflow.presentation.ui.components.CustomDialog
-import io.alexsander.cashflow.presentation.ui.components.ModernLargeTopAppBar
+import io.alexsander.cashflow.presentation.ui.components.dialogs.CustomDialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -68,7 +69,7 @@ import kotlinx.coroutines.withContext
 fun SettingsScreen(navController: NavController) {
     Scaffold(
         topBar = {
-            ModernLargeTopAppBar(
+            CustomTopBar(
                 title = stringResource(R.string.settings),
             )
         }

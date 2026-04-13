@@ -4,7 +4,7 @@
  * Portfolio: https://alexsanderfer.netlify.app/
  */
 
-package io.alexsander.cashflow.presentation.ui.components.utils
+package io.alexsander.cashflow.presentation.ui.components.common.utils
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource

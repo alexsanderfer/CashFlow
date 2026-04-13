@@ -4,7 +4,7 @@
  * Portfolio: https://alexsanderfer.netlify.app/
  */
 
-package io.alexsander.cashflow.presentation.ui.components
+package io.alexsander.cashflow.presentation.ui.components.common
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape

@@ -29,15 +29,13 @@ import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -47,22 +45,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import io.alexsander.cashflow.presentation.ui.components.ModernBackButton
-import io.alexsander.cashflow.presentation.ui.components.ModernLargeTopAppBar
-import io.alexsander.cashflow.presentation.ui.components.ModernNormalTopAppBar
+import io.alexsander.cashflow.R
 import io.alexsander.cashflow.presentation.ui.theme.CashFlowTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -82,11 +79,20 @@ fun ProfileScreen(
             containerColor = Color.Transparent, // Essencial para ver o fundo
             modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
             topBar = {
-                ModernNormalTopAppBar(
+                LargeTopAppBar(
+                    title = { Text(text = stringResource(R.string.profile)) },
                     navigationIcon = {
-                        ModernBackButton(onClick = { navController.popBackStack() })
+                        IconButton(
+                            onClick = { navController.popBackStack() },
+                            content = {
+                                Icon(
+                                    imageVector = Icons.Default.Build,
+                                    contentDescription = "Back"
+                                )
+
+                            }
+                        )
                     },
-                    scrollBehavior = scrollBehavior
                 )
             },
         ) { innerPadding ->
@@ -112,7 +118,10 @@ fun ProfileScreen(
                                 .size(110.dp)
                                 .background(
                                     Brush.linearGradient(
-                                        listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary)
+                                        listOf(
+                                            MaterialTheme.colorScheme.primary,
+                                            MaterialTheme.colorScheme.tertiary
+                                        )
                                     ),
                                     CircleShape,
                                     alpha = 0.2f
@@ -161,7 +170,9 @@ fun ProfileScreen(
                             icon = Icons.Default.Build,
                             showDivider = false,
                             trailing = {
-                                CustomModernSwitch(checked = isDark, onCheckedChange = { isDark = it })
+                                CustomModernSwitch(
+                                    checked = isDark,
+                                    onCheckedChange = { isDark = it })
                             },
                             onClick = { isDark = !isDark }
                         )
@@ -216,13 +227,14 @@ fun GlassCardColumn(
         content = content
     )
 }
+
 @Composable
 fun ModernProfileMenuItem(
     text: String,
     icon: ImageVector,
     onClick: () -> Unit,
-    iconTint: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.onSurfaceVariant,
-    textColor: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.onSurface,
+    iconTint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    textColor: Color = MaterialTheme.colorScheme.onSurface,
     showDivider: Boolean = true,
     trailing: @Composable (() -> Unit)? = null
 ) {
@@ -283,7 +295,7 @@ fun ModernProfileMenuItem(
 
 @Composable
 fun Modifier.glassEffect(
-    shape: androidx.compose.ui.graphics.Shape,
+    shape: Shape,
     borderAlpha: Float = 0.1f
 ) = this
     .graphicsLayer { clip = true; this.shape = shape }

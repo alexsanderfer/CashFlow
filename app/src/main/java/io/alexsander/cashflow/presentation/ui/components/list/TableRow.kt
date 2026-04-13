@@ -4,7 +4,7 @@
  * Portfolio: https://alexsanderfer.netlify.app/
  */
 
-package io.alexsander.cashflow.presentation.ui.components
+package io.alexsander.cashflow.presentation.ui.components.list
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement

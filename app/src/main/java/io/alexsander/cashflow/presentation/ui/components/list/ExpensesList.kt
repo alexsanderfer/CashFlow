@@ -4,7 +4,7 @@
  * Portfolio: https://alexsanderfer.netlify.app/
  */
 
-package io.alexsander.cashflow.presentation.ui.components.incomeList
+package io.alexsander.cashflow.presentation.ui.components.list.expenseList
 
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -17,19 +17,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import io.alexsander.cashflow.domain.model.Income
+import io.alexsander.cashflow.domain.model.Expense
 import io.alexsander.cashflow.domain.model.Recurrence
 import io.alexsander.cashflow.domain.model.groupByDayOfWeek
-import io.alexsander.cashflow.presentation.ui.components.IncomesDayGroup
+import io.alexsander.cashflow.presentation.ui.components.list.ExpensesDayGroup
 import io.alexsander.cashflow.presentation.ui.theme.CashFlowTheme
 
 @Composable
-fun IncomesList(
+fun ExpensesList(
     modifier: Modifier = Modifier,
-    incomes: List<Income>,
+    expenses: List<Expense>,
     recurrence: Recurrence = Recurrence.DAILY
 ) {
-    val groupedIncomes = incomes.groupByDayOfWeek()
+    val groupedExpenses = expenses.groupByDayOfWeek()
 
     LazyColumn(
         modifier = Modifier
@@ -37,14 +37,15 @@ fun IncomesList(
             .padding(bottom = 68.dp),
     ) {
         itemsIndexed(
-            ArrayList(groupedIncomes.keys),
+            ArrayList(groupedExpenses.keys),
             key = { _, date -> date }
         ) { _, date ->
-            if (groupedIncomes[date] != null) {
-                IncomesDayGroup(
+            if (groupedExpenses[date] != null) {
+                ExpensesDayGroup(
                     date = date,
-                    dayIncomes = groupedIncomes[date]!!,
-                    category = groupedIncomes[date]!!.incomes.firstOrNull()?.category,
+                    dayExpenses = groupedExpenses[date]!!,
+                    expenses = expenses,
+                    category = groupedExpenses[date]!!.expenses.firstOrNull()?.category,
                 )
             }
         }
@@ -58,10 +59,10 @@ fun IncomesList(
 
 @Preview(showBackground = true)
 @Composable
-private fun IncomesListPreview() {
+private fun ExpensesListPreview() {
     CashFlowTheme {
         Surface {
-            IncomesList(incomes = emptyList())
+            ExpensesList(expenses = emptyList())
         }
     }
 }

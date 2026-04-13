@@ -28,6 +28,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -60,13 +62,11 @@ import io.alexsander.cashflow.domain.model.Recurrence.WEEKLY
 import io.alexsander.cashflow.domain.model.Recurrence.YEARLY
 import io.alexsander.cashflow.domain.model.TransactionType
 import io.alexsander.cashflow.presentation.navigation.CategoriesRoute
-import io.alexsander.cashflow.presentation.ui.components.CategoryDropdownMenu
-import io.alexsander.cashflow.presentation.ui.components.DatePickerModal
-import io.alexsander.cashflow.presentation.ui.components.ModernBackButton
-import io.alexsander.cashflow.presentation.ui.components.ModernLargeTopAppBar
-import io.alexsander.cashflow.presentation.ui.components.ModernTabRow
-import io.alexsander.cashflow.presentation.ui.components.RecurrenceDropdownMenu
-import io.alexsander.cashflow.presentation.ui.components.textfields.CustomTextField
+import io.alexsander.cashflow.presentation.ui.components.inputs.CategoryDropdownMenu
+import io.alexsander.cashflow.presentation.ui.components.inputs.DatePickerModal
+import io.alexsander.cashflow.presentation.ui.components.inputs.RecurrenceDropdownMenu
+import io.alexsander.cashflow.presentation.ui.components.inputs.textfields.CustomTextField
+import io.alexsander.cashflow.presentation.ui.components.navigation.ModernTabRow
 import io.alexsander.cashflow.presentation.ui.theme.Shapes
 import io.alexsander.cashflow.presentation.viewmodel.AddScreenState
 import io.alexsander.cashflow.presentation.viewmodel.AddViewModel
@@ -151,16 +151,22 @@ private fun AddContent(
     var showDatePicker by remember { mutableStateOf(false) }
 
     // Convert LocalDate from state to millis for the DatePicker
-    val selectedDateMillis = state.date.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+    val selectedDateMillis =
+        state.date.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
 
     Scaffold(
         topBar = {
-            ModernLargeTopAppBar(
-                title = stringResource(R.string.add_transaction_title),
+            LargeTopAppBar(
+                title = { Text(text = stringResource(R.string.add_transaction_title)) },
                 navigationIcon = {
-                    ModernBackButton(
+                    IconButton(
                         onClick = onBackClick,
-                    )
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_chevron_back),
+                            contentDescription = "Back"
+                        )
+                    }
                 }
             )
         },
@@ -403,4 +409,15 @@ private fun AddContent(
             )
         }
     }
+}
+
+@Composable
+fun CustomTextField(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: () -> Unit,
+    keyboardOptions: KeyboardOptions
+) {
+    TODO("Not yet implemented")
 }

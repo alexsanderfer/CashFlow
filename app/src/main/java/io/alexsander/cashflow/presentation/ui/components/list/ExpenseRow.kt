@@ -1,10 +1,10 @@
 /*
- * Copyright (c) 2026. Created by Alexsander at 3/17. All rights reserved.
+ * Copyright (c) 2026. Created by Alexsander at 2/28. All rights reserved.
  * GitHub: https://github.com/alexsanderfer/
  * Portfolio: https://alexsanderfer.netlify.app/
  */
 
-package io.alexsander.cashflow.presentation.ui.components
+package io.alexsander.cashflow.presentation.ui.components.list
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,9 +20,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.alexsander.cashflow.domain.model.Category
-import io.alexsander.cashflow.domain.model.Income
+import io.alexsander.cashflow.domain.model.Expense
 import io.alexsander.cashflow.domain.model.Recurrence
-import io.alexsander.cashflow.presentation.ui.components.utils.getEffectiveDate
+import io.alexsander.cashflow.presentation.ui.components.common.CategoryBadge
+import io.alexsander.cashflow.presentation.ui.components.common.utils.getEffectiveDate
 import io.alexsander.cashflow.presentation.ui.theme.CashFlowTheme
 import io.alexsander.cashflow.utils.formatLocalizedAmount
 import io.alexsander.cashflow.utils.getCurrencySymbol
@@ -31,20 +32,21 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 @Composable
-fun IncomeRow(
+fun ExpenseRow(
     modifier: Modifier = Modifier,
     amount: Double,
     note: String,
-    income: Income,
+    expenses: Expense,
     recurrence: Recurrence,
     date: LocalDateTime,
     category: Category?
 ) {
-    val amountAndSymbol = "+ ${getCurrencySymbol()} ${amount.formatLocalizedAmount()}"
+    val amountAndSymbol = "- ${getCurrencySymbol()} ${amount.formatLocalizedAmount()}"
 
     val effectiveDate = date.getEffectiveDate()
     val isToday = effectiveDate.isEqual(LocalDate.now())
 
+    // If it's today (considering the 00:00 - 04:00 window), show only time.
     val formattedDateTime = if (isToday) {
         date.format(DateTimeFormatter.ofPattern("HH:mm"))
     } else {
@@ -61,7 +63,7 @@ fun IncomeRow(
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(
-                text = income.note,
+                text = expenses.note,
                 color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.padding(bottom = 2.dp),
@@ -69,7 +71,7 @@ fun IncomeRow(
             Text(
                 text = amountAndSymbol,
                 style = MaterialTheme.typography.bodyLarge,
-                color = Color(0xFF4CAF50), // Green for income
+                color = MaterialTheme.colorScheme.error,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = androidx.compose.ui.text.style.TextAlign.End,
             )
@@ -87,30 +89,31 @@ fun IncomeRow(
                 style = MaterialTheme.typography.bodyMedium
             )
         }
+
     }
 }
 
 @Preview(showBackground = true)
 @Composable
-fun IncomeRowPreview() {
-    val category = Category("Work", Color.Green)
-    val income = Income(
-        amount = 1000.0,
-        recurrence = Recurrence.MONTHLY,
-        note = "Salary",
+fun ExpenseRowPreview() {
+    val category = Category("Food", Color.Red)
+    val expense = Expense(
+        amount = 50.0,
+        recurrence = Recurrence.DAILY,
+        note = "Lunch",
         date = LocalDateTime.now(),
         categoryId = 0L
     ).apply {
         this.category = category
     }
     CashFlowTheme {
-        IncomeRow(
-            amount = income.amount,
-            note = income.note,
-            income = income,
-            recurrence = income.recurrence,
-            date = income.date,
-            category = income.category,
+        ExpenseRow(
+            amount = expense.amount,
+            note = expense.note,
+            expenses = expense,
+            recurrence = expense.recurrence,
+            date = expense.date,
+            category = expense.category,
             modifier = Modifier.padding(16.dp)
         )
     }

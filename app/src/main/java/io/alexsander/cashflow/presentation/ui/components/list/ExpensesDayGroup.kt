@@ -4,7 +4,7 @@
  * Portfolio: https://alexsanderfer.netlify.app/
  */
 
-package io.alexsander.cashflow.presentation.ui.components
+package io.alexsander.cashflow.presentation.ui.components.list
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -23,10 +23,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.alexsander.cashflow.domain.model.Category
 import io.alexsander.cashflow.domain.model.DayExpenses
 import io.alexsander.cashflow.domain.model.Expense
-import io.alexsander.cashflow.presentation.ui.components.utils.*
-import io.alexsander.cashflow.domain.model.Category
+import io.alexsander.cashflow.presentation.ui.components.common.utils.formatDay
 import io.alexsander.cashflow.utils.formatLocalizedAmount
 import io.alexsander.cashflow.utils.getCurrencySymbol
 import java.time.LocalDate

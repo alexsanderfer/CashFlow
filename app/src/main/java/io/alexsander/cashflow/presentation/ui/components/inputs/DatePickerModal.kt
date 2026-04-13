@@ -4,7 +4,7 @@
  * Portfolio: https://alexsanderfer.netlify.app/
  */
 
-package io.alexsander.cashflow.presentation.ui.components
+package io.alexsander.cashflow.presentation.ui.components.inputs
 
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog

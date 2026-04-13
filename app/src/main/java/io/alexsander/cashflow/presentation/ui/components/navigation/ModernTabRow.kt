@@ -1,4 +1,4 @@
-package io.alexsander.cashflow.presentation.ui.components
+package io.alexsander.cashflow.presentation.ui.components.navigation
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween

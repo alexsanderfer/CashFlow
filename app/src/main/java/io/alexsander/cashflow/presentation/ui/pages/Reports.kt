@@ -7,6 +7,7 @@
 package io.alexsander.cashflow.presentation.ui.pages
 
 import GlassmorphismDropdownMenu
+import io.alexsander.cashflow.presentation.ui.components.common.CustomTopBar
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,6 +24,7 @@ import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -44,12 +46,11 @@ import io.alexsander.cashflow.domain.model.Recurrence.MONTHLY
 import io.alexsander.cashflow.domain.model.Recurrence.WEEKLY
 import io.alexsander.cashflow.domain.model.Recurrence.YEARLY
 import io.alexsander.cashflow.domain.model.TransactionType
-import io.alexsander.cashflow.presentation.ui.components.ModernLargeTopAppBar
-import io.alexsander.cashflow.presentation.ui.components.ModernTabRow
 import io.alexsander.cashflow.presentation.ui.components.charts.MonthlyChart
 import io.alexsander.cashflow.presentation.ui.components.charts.WeeklyChart
-import io.alexsander.cashflow.presentation.ui.components.expenseList.ExpensesList
-import io.alexsander.cashflow.presentation.ui.components.incomeList.IncomesList
+import io.alexsander.cashflow.presentation.ui.components.list.expenseList.ExpensesList
+import io.alexsander.cashflow.presentation.ui.components.list.incomeList.IncomesList
+import io.alexsander.cashflow.presentation.ui.components.navigation.ModernTabRow
 import io.alexsander.cashflow.presentation.ui.theme.CashFlowTheme
 import io.alexsander.cashflow.presentation.viewmodel.ReportPageState
 import io.alexsander.cashflow.presentation.viewmodel.ReportPageViewModel
@@ -122,47 +123,47 @@ fun Reports(
 
     Scaffold(
         topBar = {
-            Column {
-                ModernLargeTopAppBar(
-                    title = stringResource(R.string.reports),
-                    actions = {
-                        IconButton(
-                            onClick = onOpenRecurrenceMenu,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.FilterList,
-                                contentDescription = "Filter by week, month, year",
-                            )
+            CustomTopBar(
+                title = stringResource(R.string.reports),
+                actions = {
+                    IconButton(
+                        onClick = onOpenRecurrenceMenu,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.FilterList,
+                            contentDescription = "Filter by week, month, year",
+                        )
 
-                            GlassmorphismDropdownMenu(
-                                expanded = reportsState.recurrenceMenuOpened,
-                                onDismissRequest = onCloseRecurrenceMenu,
-                                items = recurrenceLabels,
-                                selectedItem = stringResource(reportsState.recurrence.genericTargetRes),
-                                onItemSelected = { selectedName ->
-                                    val index = recurrenceLabels.indexOf(selectedName)
-                                    if (index != -1) {
-                                        onRecurrenceSelected(recurrences[index])
-                                    }
-                                    onCloseRecurrenceMenu()
-                                },
-                                offset = DpOffset(0.dp, 40.dp)
-                            )
-                        }
+                        GlassmorphismDropdownMenu(
+                            expanded = reportsState.recurrenceMenuOpened,
+                            onDismissRequest = onCloseRecurrenceMenu,
+                            items = recurrenceLabels,
+                            selectedItem = stringResource(reportsState.recurrence.genericTargetRes),
+                            onItemSelected = { selectedName ->
+                                val index = recurrenceLabels.indexOf(selectedName)
+                                if (index != -1) {
+                                    onRecurrenceSelected(recurrences[index])
+                                }
+                                onCloseRecurrenceMenu()
+                            },
+                            offset = DpOffset(0.dp, 40.dp)
+                        )
                     }
-                )
-                ModernTabRow(
-                    tabs = TransactionType.entries,
-                    selectedTab = reportsState.selectedTab,
-                    onTabSelected = onTabSelected,
-                    tabLabel = { type ->
-                        when (type) {
-                            TransactionType.EXPENSE -> stringResource(R.string.expenses)
-                            TransactionType.INCOME -> stringResource(R.string.incomes)
+                },
+                bottomContent = {
+                    ModernTabRow(
+                        tabs = TransactionType.entries,
+                        selectedTab = reportsState.selectedTab,
+                        onTabSelected = onTabSelected,
+                        tabLabel = { type ->
+                            when (type) {
+                                TransactionType.EXPENSE -> stringResource(R.string.expenses)
+                                TransactionType.INCOME -> stringResource(R.string.incomes)
+                            }
                         }
-                    }
-                )
-            }
+                    )
+                }
+            )
         }
     ) { innerPadding ->
         HorizontalPager(

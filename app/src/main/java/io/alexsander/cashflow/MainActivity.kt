@@ -11,10 +11,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Scaffold
-import androidx.compose.ui.Modifier
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import io.alexsander.cashflow.data.datasource.local.AppDatabase
@@ -50,17 +47,17 @@ class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        
+
         // Initialize Database
         val database = AppDatabase.getDatabase(this)
         val expenseDao = database.expenseDao()
         val incomeDao = database.incomeDao()
         val categoryDao = database.categoryDao()
-        
+
         // Initialize Repositories
         val transactionRepository = TransactionRepositoryImpl(expenseDao, incomeDao, categoryDao)
         val categoryRepository = CategoryRepositoryImpl(categoryDao)
-        
+
         // Initialize Use Cases
         val getExpensesUseCase = GetExpensesUseCase(transactionRepository)
         val getAllExpensesUseCase = GetAllExpensesUseCase(transactionRepository)
@@ -71,7 +68,7 @@ class MainActivity : ComponentActivity() {
         val getCategoriesUseCase = GetCategoriesUseCase(categoryRepository)
         val addCategoryUseCase = AddCategoryUseCase(categoryRepository)
         val deleteCategoryUseCase = DeleteCategoryUseCase(categoryRepository)
-        
+
         // Initialize ViewModelFactory
         viewModelFactory = ViewModelFactory(
             getExpensesUseCase,
@@ -88,11 +85,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             CashFlowTheme {
-                Scaffold(
-                    modifier = Modifier.fillMaxSize(),
-                ) {
-                    AppNavigation(viewModelFactory = viewModelFactory)
-                }
+                AppNavigation(viewModelFactory = viewModelFactory)
             }
         }
     }

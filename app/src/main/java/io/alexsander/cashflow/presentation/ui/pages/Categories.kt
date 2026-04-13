@@ -36,6 +36,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -76,10 +77,8 @@ import com.godaddy.android.colorpicker.harmony.ColorHarmonyMode
 import com.godaddy.android.colorpicker.harmony.HarmonyColorPicker
 import io.alexsander.cashflow.R
 import io.alexsander.cashflow.domain.model.Category
-import io.alexsander.cashflow.presentation.ui.components.CustomDialog
-import io.alexsander.cashflow.presentation.ui.components.ModernBackButton
-import io.alexsander.cashflow.presentation.ui.components.ModernLargeTopAppBar
-import io.alexsander.cashflow.presentation.ui.components.UnstyledTextField
+import io.alexsander.cashflow.presentation.ui.components.dialogs.CustomDialog
+import io.alexsander.cashflow.presentation.ui.components.inputs.UnstyledTextField
 import io.alexsander.cashflow.presentation.viewmodel.CategoriesViewModel
 
 @ExperimentalMaterial3Api
@@ -99,12 +98,17 @@ fun Categories(
             .fillMaxSize()
             .nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            ModernLargeTopAppBar(
-                title = stringResource(R.string.categories),
+            LargeTopAppBar(
+                title = { Text(text = stringResource(R.string.categories)) },
                 navigationIcon = {
-                    ModernBackButton(
-                        onClick = navController::popBackStack
-                    )
+                    IconButton(
+                        onClick = navController::popBackStack,
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_chevron_back),
+                            contentDescription = "Back"
+                        )
+                    }
                 },
                 scrollBehavior = scrollBehavior,
             )
@@ -289,7 +293,10 @@ fun Categories(
                         categoryPendingDeletion?.let { candidate ->
                             val categoryName = candidate.name
                             CustomDialog(
-                                title = stringResource(R.string.delete_category_title, candidate.name),
+                                title = stringResource(
+                                    R.string.delete_category_title,
+                                    candidate.name
+                                ),
                                 description = {
                                     Text(
                                         text = buildAnnotatedString {

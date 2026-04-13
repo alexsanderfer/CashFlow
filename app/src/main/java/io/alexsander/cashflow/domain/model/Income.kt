@@ -9,7 +9,7 @@ package io.alexsander.cashflow.domain.model
 import androidx.room.Entity
 import androidx.room.Ignore
 import androidx.room.PrimaryKey
-import io.alexsander.cashflow.presentation.ui.components.utils.getEffectiveDate
+import io.alexsander.cashflow.presentation.ui.components.common.utils.getEffectiveDate
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
